@@ -98,3 +98,22 @@ def test_user_profile_operations():
     r2 = client.patch("/api/users/profile", headers=HEADERS, json={"displayName": "Test Candidate"})
     assert r2.status_code == 200
     assert r2.json()["displayName"] == "Test Candidate"
+
+
+def test_dashboard_performance_trend():
+    trend_headers = {**HEADERS, "X-Authenticated-User-Id": "trend-user"}
+    started = client.post("/api/attempts", headers=trend_headers, json={"scenarioSlug": "governance-risk-compliance"})
+    assert started.status_code == 201
+    attempt_id = started.json()["id"]
+    submitted = client.post(f"/api/attempts/{attempt_id}/submit", headers=trend_headers)
+    assert submitted.status_code == 200
+
+    dash = client.get("/api/dashboard", headers=trend_headers)
+    assert dash.status_code == 200
+    payload = dash.json()
+    assert payload["completed"] == 1
+    assert len(payload["performanceTrend"]) == 1
+    point = payload["performanceTrend"][0]
+    assert point["attemptId"] == attempt_id
+    assert point["function"] == "GOVERN"
+    assert "score" in point and "evidence" in point and "risk" in point and "communication" in point

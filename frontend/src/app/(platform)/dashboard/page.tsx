@@ -6,17 +6,19 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { apiFetch } from "@/lib/api";
 import { Panel } from "@/components/ui/panel";
-import { ScoreTrend } from "@/components/visuals/score-trend";
+import { ScoreTrend, type ScoreTrendPoint } from "@/components/visuals/score-trend";
 import { OperationsMap } from "@/components/visuals/operations-map";
 import { SignalLoader } from "@/components/ui/signal-loader";
 
 type DashboardData = {
   totalAssessments: number; started: number; completed: number; averageScore: number | null;
+  performanceTrend: ScoreTrendPoint[];
   recentAttempts: { id: string; title: string; status: string; startedAt: string; score: number | null }[];
 };
 
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
+  const [trendMode, setTrendMode] = useState<"overall" | "competencies">("overall");
   const [error, setError] = useState("");
   useEffect(() => { apiFetch<DashboardData>("dashboard").then(setData).catch((caught) => setError(caught.message)); }, []);
 
@@ -34,10 +36,38 @@ export default function DashboardPage() {
         {data.completed > 0 ? (
           <div className="dashboard-grid-main">
             <Panel>
-              <div className="panel-heading"><div><div className="panel-kicker">CAPABILITY SNAPSHOT</div><h2>Assessment performance</h2></div><span className="panel-period">Illustrative trend</span></div>
-              <div className="chart-legend"><span><i /> Readiness score</span><small>Scale 0–100</small></div>
-              <ScoreTrend />
-              <div className="chart-caption">This sample trend is a visual reference until enough completed attempts exist for a meaningful personal trend.</div>
+              <div className="panel-heading">
+                <div><div className="panel-kicker">CAPABILITY SNAPSHOT</div><h2>Assessment performance</h2></div>
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <button
+                    type="button"
+                    className={`button ${trendMode === "overall" ? "button-primary" : "button-secondary"}`}
+                    style={{ minHeight: 28, padding: "0 10px", fontSize: 11 }}
+                    onClick={() => setTrendMode("overall")}
+                  >
+                    Overall
+                  </button>
+                  <button
+                    type="button"
+                    className={`button ${trendMode === "competencies" ? "button-primary" : "button-secondary"}`}
+                    style={{ minHeight: 28, padding: "0 10px", fontSize: 11 }}
+                    onClick={() => setTrendMode("competencies")}
+                  >
+                    Competencies
+                  </button>
+                </div>
+              </div>
+              {trendMode === "overall" ? (
+                <div className="chart-legend"><span><i /> Weighted readiness score</span><small>{data.completed} completed {data.completed === 1 ? "attempt" : "attempts"} · Scale 0–100</small></div>
+              ) : (
+                <div className="chart-legend" style={{ gap: 12, flexWrap: "wrap" }}>
+                  <span><i style={{ background: "#43c7bd" }} /> Evidence (30%)</span>
+                  <span><i style={{ background: "#f5a524" }} /> Risk (40%)</span>
+                  <span><i style={{ background: "#6ea8fe" }} /> Communication (30%)</span>
+                </div>
+              )}
+              <ScoreTrend data={data.performanceTrend ?? []} mode={trendMode} />
+              <div className="chart-caption">Chronological performance across your submitted assessments. Hover any point for scenario and competency details.</div>
             </Panel>
             <Panel>
               <div className="panel-heading"><div><div className="panel-kicker">HOW THE WORKSPACE CONNECTS</div><h2>Investigation flow</h2></div><span className="live-label"><i /> LIVE MODEL</span></div>

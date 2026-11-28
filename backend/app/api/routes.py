@@ -152,11 +152,31 @@ def get_result(attempt_id: str, user_id: str = Depends(current_user_id), db: Ses
 def dashboard(user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
     attempts = db.scalars(select(AssessmentAttempt).where(AssessmentAttempt.user_id == user_id)).all()
     completed = [attempt for attempt in attempts if attempt.status == "completed" and attempt.result_json]
-    scores = [json.loads(attempt.result_json)["overallScore"] for attempt in completed]
+    completed_sorted = sorted(completed, key=lambda item: item.submitted_at or item.started_at)
+    scores = [json.loads(attempt.result_json)["overallScore"] for attempt in completed_sorted]
     recent = sorted(attempts, key=lambda item: item.started_at, reverse=True)[:5]
+    performance_trend = []
+    for idx, attempt in enumerate(completed_sorted, start=1):
+        scenario = get_scenario(attempt.scenario_slug)
+        result_data = json.loads(attempt.result_json)
+        skills = result_data.get("skills", {})
+        performance_trend.append(
+            {
+                "attemptId": attempt.id,
+                "label": f"#{idx} {scenario['function']}",
+                "title": scenario["title"],
+                "function": scenario["function"],
+                "score": result_data.get("overallScore", 0),
+                "evidence": skills.get("evidence", {}).get("percentage", 0),
+                "risk": skills.get("risk", {}).get("percentage", 0),
+                "communication": skills.get("communication", {}).get("percentage", 0),
+                "submittedAt": (attempt.submitted_at or attempt.started_at).isoformat(),
+            }
+        )
     return {
         "totalAssessments": len(list_scenarios()), "started": len(attempts), "completed": len(completed),
         "averageScore": round(sum(scores) / len(scores), 1) if scores else None,
+        "performanceTrend": performance_trend,
         "recentAttempts": [
             {"id": attempt.id, "title": get_scenario(attempt.scenario_slug)["title"],
              "status": attempt.status, "startedAt": attempt.started_at.isoformat(),
