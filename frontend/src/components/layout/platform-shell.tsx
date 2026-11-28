@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 import { Activity, ArrowUpRight, BookOpen, ChevronDown, CircleHelp, ClipboardList, LayoutDashboard, LogOut, Settings, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { initials } from "@/lib/api";
+import { apiFetch, initials } from "@/lib/api";
 import { Brand } from "@/components/ui/brand";
 import { SignalLoader } from "@/components/ui/signal-loader";
 
@@ -22,14 +22,29 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOverride, setProfileOverride] = useState<{ displayName?: string | null; avatarUrl?: string }>({});
 
   useEffect(() => {
     if (!isPending && !session) router.replace("/login");
   }, [isPending, session, router]);
 
+  useEffect(() => {
+    if (!session) return;
+    const loadProfile = () => {
+      apiFetch<{ displayName: string | null; avatarUrl?: string }>("users/profile")
+        .then((p) => setProfileOverride({ displayName: p.displayName, avatarUrl: p.avatarUrl || "" }))
+        .catch(() => {});
+    };
+    loadProfile();
+    window.addEventListener("vivoki-profile-updated", loadProfile);
+    return () => window.removeEventListener("vivoki-profile-updated", loadProfile);
+  }, [session]);
+
   if (isPending || !session) return <div className="full-screen-loader"><SignalLoader label="Opening secure workspace" /></div>;
 
   const user = session.user;
+  const shownName = profileOverride.displayName || user.name;
+  const shownAvatar = profileOverride.avatarUrl || user.image || "";
   return (
     <div className="app-frame">
       <aside className="sidebar">
@@ -63,11 +78,21 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
             <div className="environment-chip"><Activity size={13} /> SYSTEM OPERATIONAL</div>
             <div className="profile-wrap">
               <button className="profile-trigger" onClick={() => setMenuOpen((value) => !value)} aria-expanded={menuOpen}>
-                <span className="avatar">{initials(user.name)}</span>
-                <span className="profile-name">{user.name}</span>
+                {shownAvatar ? (
+                  <img src={shownAvatar} alt={shownName} className="avatar" style={{ objectFit: "cover" }} />
+                ) : (
+                  <span className="avatar">{initials(shownName)}</span>
+                )}
+                <span className="profile-name">{shownName}</span>
                 <ChevronDown size={14} className={menuOpen ? "rotate-180" : ""} />
               </button>
-              {menuOpen && <div className="profile-menu"><div className="profile-menu-email">{user.email}</div><button onClick={async () => { await authClient.signOut(); router.replace("/login"); }}><LogOut size={15} /> Sign out</button></div>}
+              {menuOpen && (
+                <div className="profile-menu">
+                  <div className="profile-menu-email">{user.email}</div>
+                  <button onClick={() => { setMenuOpen(false); router.push("/settings"); }}><Settings size={15} /> Account settings</button>
+                  <button onClick={async () => { await authClient.signOut(); router.replace("/login"); }}><LogOut size={15} /> Sign out</button>
+                </div>
+              )}
             </div>
           </div>
         </header>

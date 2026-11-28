@@ -225,6 +225,13 @@ def get_audit_events(
 
 class UpdateProfile(BaseModel):
     displayName: str | None = Field(default=None, max_length=128)
+    avatarUrl: str | None = Field(default=None, max_length=700000)
+    jobTitle: str | None = Field(default=None, max_length=100)
+    department: str | None = Field(default=None, max_length=100)
+    organization: str | None = Field(default=None, max_length=120)
+    timezone: str | None = Field(default=None, max_length=64)
+    locale: str | None = Field(default=None, max_length=24)
+    bio: str | None = Field(default=None, max_length=500)
     preferences: dict[str, Any] | None = Field(default=None)
 
 @router.get("/users/profile")
@@ -237,5 +244,36 @@ def update_user_profile(
     body: UpdateProfile, user_id: str = Depends(current_user_id), db: Session = Depends(get_db)
 ):
     from app.modules.users.service import update_profile, profile_to_dict
-    profile = update_profile(db, user_id, display_name=body.displayName, preferences=body.preferences)
+    if body.avatarUrl is not None and body.avatarUrl != "":
+        allowed_prefixes = ("data:image/png;base64,", "data:image/jpeg;base64,", "data:image/webp;base64,")
+        if not body.avatarUrl.startswith(allowed_prefixes):
+            raise HTTPException(status_code=422, detail="Avatar must be a PNG, JPEG, or WebP data URL.")
+    extra = {
+        "avatarUrl": body.avatarUrl,
+        "jobTitle": body.jobTitle,
+        "department": body.department,
+        "organization": body.organization,
+        "timezone": body.timezone,
+        "locale": body.locale,
+        "bio": body.bio,
+    }
+    profile = update_profile(
+        db,
+        user_id,
+        display_name=body.displayName,
+        preferences=body.preferences,
+        extra_fields=extra,
+    )
     return profile_to_dict(profile)
+
+
+@router.get("/users/export")
+def export_my_data(user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
+    from app.modules.users.service import export_user_data
+    return export_user_data(db, user_id)
+
+
+@router.delete("/users/me")
+def delete_my_data(user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
+    from app.modules.users.service import delete_user_data
+    return delete_user_data(db, user_id)

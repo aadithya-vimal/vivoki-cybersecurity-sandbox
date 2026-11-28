@@ -117,3 +117,57 @@ def test_dashboard_performance_trend():
     assert point["attemptId"] == attempt_id
     assert point["function"] == "GOVERN"
     assert "score" in point and "evidence" in point and "risk" in point and "communication" in point
+
+
+def test_enterprise_profile_export_and_deletion():
+    enterprise_headers = {**HEADERS, "X-Authenticated-User-Id": "enterprise-user"}
+    updated = client.patch(
+        "/api/users/profile",
+        headers=enterprise_headers,
+        json={
+            "displayName": "Aadithya Vimal",
+            "avatarUrl": "data:image/png;base64,iVBORw0KGgo=",
+            "jobTitle": "Security Lead",
+            "department": "SecOps",
+            "organization": "Vivoki",
+            "timezone": "Asia/Kolkata",
+            "locale": "en-IN",
+            "bio": "Cybersecurity operations",
+            "preferences": {"compactDensity": True, "securityAlerts": True},
+        },
+    )
+    assert updated.status_code == 200
+    body = updated.json()
+    assert body["jobTitle"] == "Security Lead"
+    assert body["avatarUrl"] == "data:image/png;base64,iVBORw0KGgo="
+
+    bad_avatar = client.patch(
+        "/api/users/profile",
+        headers=enterprise_headers,
+        json={"avatarUrl": "data:image/svg+xml;base64,PHN2Zz4="},
+    )
+    assert bad_avatar.status_code == 422
+
+    started = client.post("/api/attempts", headers=enterprise_headers, json={"scenarioSlug": "governance-risk-compliance"})
+    attempt_id = started.json()["id"]
+    client.post(f"/api/attempts/{attempt_id}/audit", headers=enterprise_headers, json={"eventType": "window_blur", "payload": {}})
+
+    exported = client.get("/api/users/export", headers=enterprise_headers)
+    assert exported.status_code == 200
+    export_json = exported.json()
+    assert export_json["profile"]["displayName"] == "Aadithya Vimal"
+    assert len(export_json["attempts"]) == 1
+    assert len(export_json["attempts"][0]["auditEvents"]) == 1
+
+    deleted = client.delete("/api/users/me", headers=enterprise_headers)
+    assert deleted.status_code == 200
+    del_json = deleted.json()
+    assert del_json["deleted"] is True
+    assert del_json["attemptsDeleted"] == 1
+    assert del_json["auditEventsDeleted"] == 1
+    assert del_json["profileDeleted"] is True
+
+    after = client.get("/api/users/export", headers=enterprise_headers)
+    assert after.status_code == 200
+    assert after.json()["profile"] is None
+    assert after.json()["attempts"] == []

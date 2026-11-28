@@ -52,6 +52,11 @@ export const auth = betterAuth({
   secret: authSecret,
   database: authDatabase,
   trustedOrigins,
+  user: {
+    deleteUser: {
+      enabled: true,
+    },
+  },
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 10,
