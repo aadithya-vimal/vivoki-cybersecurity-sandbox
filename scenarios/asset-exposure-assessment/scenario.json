@@ -5,360 +5,276 @@
   "function": "IDENTIFY",
   "level": "Intermediate",
   "minutes": 35,
-  "summary": "A newly discovered cloud workload stores sensitive records but is missing from the asset inventory and has an exposed management interface.",
-  "briefing": "You are an analyst in the technology risk team at Meridian Health Exchange, a fictional organisation. A cloud discovery feed has identified an unmanaged workload. The owner is unclear, the data classification is incomplete and a vulnerability scan shows a reachable management service. Establish the asset context, assess exposure and recommend risk treatment.",
+  "summary": "A cloud asset discovery scan finds an S3 bucket storing 14,847 customer records publicly exposed on the internet, with no CMDB entry and no assigned owner following a team lead departure.",
+  "briefing": "You are an analyst in the technology risk team at Northstar Services, a fictional organisation. A CloudMapper scan has flagged an S3 bucket storing customer financial data with public read access enabled. The bucket does not appear in the CMDB, ownership is unclear following a recent team lead departure, and access logging is disabled. Your job is to establish what the evidence proves, assess the exposure and recommend immediate containment and risk treatment actions.",
   "objectives": [
-    "Establish asset ownership, criticality and data sensitivity.",
-    "Correlate discovery, configuration and vulnerability evidence.",
-    "Prioritise exposure reduction and accountable remediation."
+    "Determine the data classification and regulatory scope of the exposed bucket.",
+    "Assess the missing safeguards and ownership gaps evidenced by the discovery.",
+    "Prioritise containment actions and communicate the exposure to senior stakeholders."
   ],
   "evidence": [
     {
       "id": "ev-discovery",
-      "title": "Cloud Discovery Event",
+      "title": "Cloud Asset Discovery Report",
       "type": "Discovery record",
       "file": "cloud-discovery.md",
-      "date": "2026-11-24",
-      "source": "Cloud Inventory",
-      "description": "New workload, network location and discovery metadata."
+      "date": "2026-11-15",
+      "source": "Infrastructure Security Team",
+      "description": "CloudMapper v2.3 scan results showing S3 bucket and EC2 instance absent from CMDB with undefined owner tags and public ACL."
     },
     {
       "id": "ev-data",
-      "title": "Data Classification Snapshot",
-      "type": "Data inventory",
+      "title": "Data Classification Findings",
+      "type": "Data classification",
       "file": "data-classification.md",
-      "date": "2026-11-20",
-      "source": "Data Governance",
-      "description": "Sampled table names and sensitivity labels."
+      "date": "2026-11-15",
+      "source": "Data Governance Team",
+      "description": "Automated DLP and manual sampling results identifying 14,847 customer PII records including financial data and 2.4 million behavioural events."
     },
     {
       "id": "ev-scan",
-      "title": "External Exposure Scan",
+      "title": "External Exposure Assessment",
       "type": "Vulnerability scan",
       "file": "exposure-scan.md",
-      "date": "2026-11-25",
-      "source": "Vulnerability Management",
-      "description": "Reachable management service and missing patch evidence."
+      "date": "2026-11-15",
+      "source": "Vulnerability Management Team",
+      "description": "External exposure test confirming public bucket ACL, all Block Public Access settings disabled, access logging disabled, and unauthenticated HTTP 200 responses on customer CSV files."
     },
     {
       "id": "ev-owner",
-      "title": "Ownership and Change Record",
-      "type": "Change record",
+      "title": "Asset Ownership Investigation Log",
+      "type": "Investigation log",
       "file": "ownership-change.md",
-      "date": "2026-11-22",
-      "source": "Platform Engineering",
-      "description": "Change ticket and incomplete ownership handoff."
+      "date": "2026-11-15",
+      "source": "IAM Team & HR",
+      "description": "CMDB query, IAM audit trail and HR offboarding review showing no CMDB entry, orphaned service account, and incomplete offboarding checklist for departed Analytics Lead Marcus Webb."
     }
   ],
   "messages": [
     {
-      "id": "msg-platform",
-      "from": "Arjun Mehta · Platform Engineering",
+      "id": "msg-analytics",
+      "from": "Priya Nair · Analytics Team Lead",
       "role": "Technical stakeholder",
-      "time": "10:02",
-      "subject": "Unknown workload owner",
-      "body": "The workload appears to have been created during a migration. Our team did not receive a completed handover. Can you identify what needs to be confirmed before we take ownership?"
+      "time": "10:04",
+      "subject": "Data bucket I don't recognise",
+      "body": "I've just been told there may be a data bucket I don't own. I only joined as team lead in September and I was never given a formal handover from Marcus. Can you confirm whether customer data is involved and what I need to do right now?"
     },
     {
-      "id": "msg-data",
-      "from": "Sofia Klein · Data Governance",
-      "role": "Data stakeholder",
-      "time": "10:11",
-      "subject": "Potential customer records",
-      "body": "The sampled table names suggest customer identifiers. The classification field is blank. Please do not treat this as public data until the data owner confirms it."
+      "id": "msg-dpo",
+      "from": "Sarah Chen · Data Protection Officer",
+      "role": "Legal & compliance stakeholder",
+      "time": "10:31",
+      "subject": "Regulatory exposure assessment needed",
+      "body": "Legal has been alerted to the potential S3 exposure. I need a written assessment of the regulatory exposure before I can advise the board. Specifically: what personal data categories are involved, how long the bucket has been public, and whether this meets the GDPR Article 33 notification threshold. Is this GDPR-notifiable?"
     },
     {
-      "id": "msg-risk",
-      "from": "Noah Chen · Technology Risk",
-      "role": "Risk stakeholder",
-      "time": "10:24",
-      "subject": "Exposure prioritisation",
-      "body": "Please recommend an immediate exposure reduction and the minimum evidence needed to close the inventory gap."
+      "id": "msg-ciso",
+      "from": "James Okafor · CISO",
+      "role": "Executive stakeholder",
+      "time": "13:48",
+      "subject": "Exec brief needed by 14:00",
+      "body": "I need a one-paragraph incident brief for the exec team by 14:00. What is the confirmed exposure scope, what data is at risk, and what have we locked down so far? Keep it factual and avoid speculation."
     }
   ],
   "findingItems": [
     {
       "id": "finding-owner",
-      "label": "Asset lacks accountable owner",
-      "detail": "The cloud record has no owner and the migration change ticket has no completed handover.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
+      "label": "No CMDB entry and no assigned owner",
+      "detail": "The S3 bucket and EC2 instance have no CMDB record. The former owner departed 76 days ago with no asset transfer completed. The current team lead was unaware the bucket existed.",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
     },
     {
-      "id": "finding-data",
-      "label": "Sensitive data classification is missing",
-      "detail": "Sampled table names indicate customer identifiers but there is no approved classification.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
+      "id": "finding-exposure",
+      "label": "S3 bucket publicly readable — customer PII exposed",
+      "detail": "Bucket ACL is AllUsers: READ. All Block Public Access settings are disabled. External tests confirmed unauthenticated HTTP 200 access to 14,847 customer records including financial data.",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
     },
     {
-      "id": "finding-service",
-      "label": "Management interface is externally reachable",
-      "detail": "A scanner confirms a public management port with an overdue security patch.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
+      "id": "finding-logging",
+      "label": "Access logging disabled — no audit trail",
+      "detail": "S3 access logging is disabled. There is no record of which IP addresses may have downloaded customer data since the bucket was created on 2026-08-14.",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
     }
   ],
   "tasks": [
     {
-      "id": "asset-evidence-1",
-      "title": "Determine what the discovery proves",
+      "id": "aea-evidence-1",
+      "title": "Classify the exposed data",
       "workspace": "evidence",
       "type": "single_choice",
       "skill": "evidence",
       "maxPoints": 15,
-      "prompt": "Which statement is the most defensible description of the newly discovered workload?",
-      "guidance": "Separate facts confirmed by telemetry from assumptions that require a data or system owner.",
-      "evidenceRefs": [
-        "ev-discovery",
-        "ev-owner"
-      ],
+      "prompt": "Based on the data classification findings, which statement most accurately describes the regulatory scope of the data exposed in the S3 bucket?",
+      "guidance": "Consider all data types present in the bucket and the applicable regulations listed in the classification evidence.",
+      "evidenceRefs": ["ev-data", "ev-scan"],
       "options": [
         {
           "id": "a",
-          "label": "It is safe to ignore because it was created during a migration."
+          "label": "The bucket contains only internal analytics data and no personal data, so no regulation applies."
         },
         {
           "id": "b",
-          "label": "It is an unmanaged asset with incomplete ownership handover."
+          "label": "The bucket contains GDPR personal data (names, emails, phone numbers) and PCI DSS financial data (account balances, credit scores), making both GDPR Article 4 and PCI DSS applicable."
         },
         {
           "id": "c",
-          "label": "It is confirmed to be a production database containing regulated health records."
+          "label": "The bucket contains financial data only. GDPR does not apply because financial data is not personal data."
         },
         {
           "id": "d",
-          "label": "It is a false positive because no owner is listed."
+          "label": "The bucket contains personal data, but because it is encrypted with AES-256 it is not considered exposed under GDPR."
         }
       ],
       "answerKey": "b",
-      "rationale": "The discovery and change record confirm an asset and an incomplete handover. The exact data classification and business criticality still require confirmation."
+      "rationale": "The classification evidence identifies both GDPR personal data (names, emails, phone numbers, IP addresses — Article 4) and PCI DSS-relevant financial data (account balances, credit scores, transaction history). AES-256 encryption does not protect against public ACL exposure because AWS decrypts objects transparently on download."
     },
     {
-      "id": "asset-evidence-2",
-      "title": "Correlate exposure evidence",
+      "id": "aea-evidence-2",
+      "title": "Identify evidence gaps",
       "workspace": "evidence",
       "type": "multi_select",
       "skill": "evidence",
       "maxPoints": 15,
-      "prompt": "Which sources should be correlated to understand the asset exposure?",
-      "guidance": "Select evidence that establishes network reachability, data sensitivity and responsibility.",
-      "evidenceRefs": [
-        "ev-discovery",
-        "ev-data",
-        "ev-scan",
-        "ev-owner"
-      ],
+      "prompt": "Which of the following missing safeguards are directly evidenced by the discovery and exposure scan? Select all that apply.",
+      "guidance": "Only select items that are explicitly confirmed as missing or disabled by the evidence files. Do not select items that are present or not mentioned.",
+      "evidenceRefs": ["ev-discovery", "ev-scan", "ev-owner"],
       "options": [
         {
           "id": "a",
-          "label": "Cloud discovery metadata"
+          "label": "S3 access logging is disabled — no audit trail of who accessed or downloaded data."
         },
         {
           "id": "b",
-          "label": "Data classification snapshot"
+          "label": "Public ACL (AllUsers: READ) is enabled with all Block Public Access settings disabled."
         },
         {
           "id": "c",
-          "label": "External exposure scan"
+          "label": "No CMDB entry for either asset — both are unmanaged and unregistered."
         },
         {
           "id": "d",
-          "label": "Change and ownership handover record"
+          "label": "No assigned owner following departure of Marcus Webb — offboarding checklist incomplete."
         },
         {
           "id": "e",
-          "label": "A generic cloud provider advertisement"
+          "label": "Encryption at rest is missing — data is stored in plaintext."
         }
       ],
-      "answerKey": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "rationale": "The finding depends on asset identity, data context, external exposure and ownership; all four records contribute."
+      "answerKey": ["a", "b", "c", "d"],
+      "rationale": "Options a, b, c and d are all directly evidenced. Option e is incorrect — the exposure scan confirms AES-256 SSE-S3 encryption is enabled. The encryption gap is not the issue; the public ACL is."
     },
     {
-      "id": "asset-triage-1",
-      "title": "Classify the exposure findings",
+      "id": "aea-triage-1",
+      "title": "Rate the risk of each exposure finding",
       "workspace": "triage",
       "type": "classification",
       "skill": "risk",
       "maxPoints": 20,
-      "prompt": "Classify each asset finding by priority.",
-      "guidance": "Consider likelihood, reachability, data sensitivity and the absence of ownership.",
-      "evidenceRefs": [
-        "ev-data",
-        "ev-scan",
-        "ev-owner"
-      ],
+      "prompt": "Classify the severity of each finding using the standard risk ratings.",
+      "guidance": "Consider the data sensitivity, regulatory scope, breadth of exposure and business impact for each finding independently.",
+      "evidenceRefs": ["ev-data", "ev-scan", "ev-owner"],
       "items": [
         {
           "id": "finding-owner",
-          "label": "No accountable owner or handover",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
+          "label": "No CMDB entry and no assigned owner",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
         },
         {
-          "id": "finding-data",
-          "label": "Potentially sensitive records are unclassified",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
+          "id": "finding-exposure",
+          "label": "S3 bucket publicly readable — customer PII exposed",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
         },
         {
-          "id": "finding-service",
-          "label": "Exposed, unpatched management service",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
+          "id": "finding-logging",
+          "label": "Access logging disabled — no audit trail",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
         }
       ],
       "answerKey": {
-        "finding-owner": "Medium",
-        "finding-data": "High",
-        "finding-service": "Critical"
+        "finding-owner": "High",
+        "finding-exposure": "Critical",
+        "finding-logging": "Medium"
       },
-      "rationale": "External reachability combined with a missing patch is the most urgent exposure. Potential customer data needs prompt classification; missing ownership is a governance gap requiring resolution."
+      "rationale": "The public exposure of 14,847 customer PII and financial records is Critical — it is an active, confirmed breach condition. No owner is High because it means no accountable party for remediation and ongoing risk. Disabled logging is Medium — it is a significant control gap that prevents forensic investigation of past access, but it is not itself an active breach."
     },
     {
-      "id": "asset-triage-2",
-      "title": "Select immediate treatment actions",
+      "id": "aea-triage-2",
+      "title": "Select immediate containment actions",
       "workspace": "triage",
       "type": "multi_select",
       "skill": "risk",
       "maxPoints": 20,
-      "prompt": "Choose the strongest initial treatment actions.",
-      "guidance": "Contain confirmed exposure, preserve evidence and establish ownership before broad remediation.",
-      "evidenceRefs": [
-        "ev-scan",
-        "ev-data",
-        "ev-owner"
-      ],
+      "prompt": "Which actions should be taken immediately to contain and document this exposure? Select all appropriate actions.",
+      "guidance": "Prioritise actions that stop further exposure and establish accountability. Avoid irreversible actions without authorisation.",
+      "evidenceRefs": ["ev-scan", "ev-owner", "ev-discovery"],
       "options": [
         {
           "id": "a",
-          "label": "Restrict the exposed management interface to approved administrative paths."
+          "label": "Disable the public ACL and enable all S3 Block Public Access settings immediately."
         },
         {
           "id": "b",
-          "label": "Confirm the data owner and complete sensitivity classification."
+          "label": "Enable S3 access logging to begin capturing access events going forward."
         },
         {
           "id": "c",
-          "label": "Delete the workload immediately without preserving evidence."
+          "label": "Assign an owner in the CMDB and register the asset formally."
         },
         {
           "id": "d",
-          "label": "Assign an asset owner and reconcile it to the inventory."
+          "label": "Create a risk register entry for this asset and the associated exposure."
         },
         {
           "id": "e",
-          "label": "Leave the public port open until the next monthly scan."
+          "label": "Delete all data in the bucket immediately without authorisation to prevent further exposure."
         }
       ],
-      "answerKey": [
-        "a",
-        "b",
-        "d"
-      ],
-      "rationale": "Reduce the exposed attack surface, determine data sensitivity and establish ownership. Avoid destructive actions that could disrupt service or destroy evidence."
+      "answerKey": ["a", "b", "c", "d"],
+      "rationale": "Options a, b, c and d are all correct immediate actions: disable public access (stops active exposure), enable logging (future audit trail), assign owner (accountability), and register in risk register (governance). Option e is incorrect — deleting data without authorisation is a destructive action that could destroy evidence, breach data retention obligations and cause additional harm. Data deletion requires business and legal authorisation."
     },
     {
-      "id": "asset-comms-1",
-      "title": "Request ownership and remediation",
+      "id": "aea-comms-1",
+      "title": "Brief the CISO on the exposure",
       "workspace": "inbox",
       "type": "written",
       "skill": "communication",
       "maxPoints": 30,
-      "prompt": "Write a short update to Platform Engineering and Data Governance. State what is confirmed, what remains unknown, the immediate exposure reduction and the ownership actions required.",
-      "guidance": "Use evidence-based language. Do not assert a confirmed breach or specific regulated-data category without validation.",
-      "evidenceRefs": [
-        "ev-discovery",
-        "ev-data",
-        "ev-scan",
-        "ev-owner"
-      ],
+      "prompt": "James Okafor (CISO) has requested a one-paragraph incident brief for the exec team by 14:00. Write 3–6 sentences describing the confirmed exposure scope, risk classification, containment action taken, ownership assignment and regulatory risk.",
+      "guidance": "Be factual and evidence-based. State what is confirmed, not what is assumed. Mention specific numbers where known. Avoid jargon.",
+      "evidenceRefs": ["ev-discovery", "ev-data", "ev-scan", "ev-owner"],
       "criteria": [
         {
-          "id": "facts",
-          "label": "Separates confirmed facts from assumptions",
-          "keywords": [
-            "confirmed",
-            "unknown",
-            "not yet confirmed",
-            "evidence",
-            "unclassified"
-          ],
-          "points": 8
+          "id": "public-access",
+          "label": "Mentions confirmed public access or public ACL enabling unauthenticated download",
+          "keywords": ["public", "ACL", "publicly accessible", "unauthenticated", "open", "exposed"],
+          "points": 6
         },
         {
-          "id": "exposure",
-          "label": "Identifies the exposed management service and risk",
-          "keywords": [
-            "management",
-            "public",
-            "exposed",
-            "patch",
-            "restrict"
-          ],
-          "points": 8
+          "id": "data-classification",
+          "label": "States data classification including PII and/or financial data with approximate record count",
+          "keywords": ["PII", "personal", "financial", "customer", "14,847", "records", "CONFIDENTIAL"],
+          "points": 6
+        },
+        {
+          "id": "containment",
+          "label": "States containment action taken (disabling public ACL or Block Public Access)",
+          "keywords": ["disabled", "blocked", "contained", "public access", "ACL", "restricted", "locked down"],
+          "points": 6
         },
         {
           "id": "ownership",
-          "label": "Requests asset and data owner assignment",
-          "keywords": [
-            "owner",
-            "ownership",
-            "handover",
-            "inventory",
-            "data owner"
-          ],
-          "points": 7
+          "label": "References ownership gap or assignment action",
+          "keywords": ["owner", "ownership", "unowned", "CMDB", "assigned", "Marcus Webb", "offboarding"],
+          "points": 6
         },
         {
-          "id": "action",
-          "label": "Gives specific next steps",
-          "keywords": [
-            "classify",
-            "remediate",
-            "review",
-            "deadline",
-            "validate"
-          ],
-          "points": 7
+          "id": "regulatory",
+          "label": "Mentions regulatory risk (GDPR, PCI DSS or notification obligation)",
+          "keywords": ["GDPR", "PCI", "regulatory", "notification", "ICO", "Article 33", "breach notification"],
+          "points": 6
         }
       ],
-      "rationale": "Good communication states what is known, avoids overstating data impact and gives named teams concrete actions."
+      "rationale": "An executive brief must be factual and cover scope, risk, action taken and regulatory implications. Each criterion reflects a key piece of information the CISO needs to manage the incident at board level."
     }
   ]
 }
