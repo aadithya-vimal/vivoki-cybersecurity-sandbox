@@ -49,6 +49,7 @@ export type Scenario = {
 
 export type AssessmentAttempt = {
   id: string;
+  attemptNumber?: number;
   scenario: Scenario;
   answers: Record<string, unknown>;
   status: string;

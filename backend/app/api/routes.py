@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from app.api.dependencies import current_user_id
 from app.database.models import AssessmentAction, AssessmentAttempt
 from app.database.session import get_db
-from app.modules.assessments.service import answers_for_attempt, attempt_payload, owned_attempt
+from app.modules.assessments.service import answers_for_attempt, attempt_number_for, attempt_number_map, attempt_payload, owned_attempt
 from app.modules.evidence.service import MAX_UPLOAD_BYTES, require_evidence, store_uploaded_evidence
 from app.modules.messaging.service import require_message
 from app.modules.scenarios.service import SKILLS, get_scenario, list_scenarios, public_scenario
@@ -65,6 +65,7 @@ def start_attempt(body: StartAttempt, user_id: str = Depends(current_user_id), d
 
 @router.get("/attempts")
 def list_attempts(user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
+    num_map = attempt_number_map(db, user_id)
     attempts = db.scalars(
         select(AssessmentAttempt).where(AssessmentAttempt.user_id == user_id)
         .order_by(desc(AssessmentAttempt.started_at)).limit(50)
@@ -74,6 +75,7 @@ def list_attempts(user_id: str = Depends(current_user_id), db: Session = Depends
         scenario = get_scenario(attempt.scenario_slug)
         items.append({
             "id": attempt.id, "scenarioSlug": attempt.scenario_slug,
+            "attemptNumber": num_map.get(attempt.id, 1),
             "title": scenario["title"], "pillar": scenario["pillar"],
             "status": attempt.status, "startedAt": attempt.started_at.isoformat(),
             "submittedAt": attempt.submitted_at.isoformat() if attempt.submitted_at else None,
@@ -145,7 +147,9 @@ def get_result(attempt_id: str, user_id: str = Depends(current_user_id), db: Ses
     attempt = owned_attempt(db, attempt_id, user_id)
     if attempt.status != "completed" or not attempt.result_json:
         raise HTTPException(status_code=409, detail="Assessment has not been submitted")
-    return json.loads(attempt.result_json)
+    data = json.loads(attempt.result_json)
+    data["attemptNumber"] = attempt_number_for(db, attempt)
+    return data
 
 
 @router.get("/dashboard")
@@ -154,6 +158,7 @@ def dashboard(user_id: str = Depends(current_user_id), db: Session = Depends(get
     from app.modules.baseline.service import get_saved_baseline
 
     attempts = db.scalars(select(AssessmentAttempt).where(AssessmentAttempt.user_id == user_id)).all()
+    num_map = attempt_number_map(db, user_id)
     completed = [attempt for attempt in attempts if attempt.status == "completed" and attempt.result_json]
     completed_sorted = sorted(completed, key=lambda item: item.submitted_at or item.started_at)
     scores = [json.loads(attempt.result_json)["overallScore"] for attempt in completed_sorted]
@@ -169,6 +174,7 @@ def dashboard(user_id: str = Depends(current_user_id), db: Session = Depends(get
         skills = result_data.get("skills", {})
         overall = result_data.get("overallScore", 0)
         fn = scenario["function"]
+        att_num = num_map.get(attempt.id, 1)
         domain_assessment_scores.setdefault(fn, []).append(overall)
         for sk in ("evidence", "risk", "communication"):
             if sk in skills:
@@ -176,7 +182,8 @@ def dashboard(user_id: str = Depends(current_user_id), db: Session = Depends(get
         performance_trend.append(
             {
                 "attemptId": attempt.id,
-                "label": f"#{idx} {fn}",
+                "attemptNumber": att_num,
+                "label": f"{fn} #{att_num}",
                 "title": scenario["title"],
                 "function": fn,
                 "score": overall,
@@ -272,7 +279,9 @@ def dashboard(user_id: str = Depends(current_user_id), db: Session = Depends(get
         "totalBadgesCount": badge_summary["totalCount"],
         "performanceTrend": performance_trend,
         "recentAttempts": [
-            {"id": attempt.id, "title": get_scenario(attempt.scenario_slug)["title"],
+            {"id": attempt.id, "scenarioSlug": attempt.scenario_slug,
+             "attemptNumber": num_map.get(attempt.id, 1),
+             "title": get_scenario(attempt.scenario_slug)["title"],
              "status": attempt.status, "startedAt": attempt.started_at.isoformat(),
              "score": json.loads(attempt.result_json)["overallScore"] if attempt.result_json else None}
             for attempt in recent

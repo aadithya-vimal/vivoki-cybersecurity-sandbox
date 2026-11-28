@@ -206,3 +206,23 @@ def test_baseline_diagnostic_and_badges():
     assert len(dash["performanceTrend"]) == 1
     assert dash["performanceTrend"][0]["function"] == "BASELINE"
     assert dash["performanceTrend"][0]["score"] == 100.0
+
+
+def test_retake_and_attempt_numbering():
+    retake_headers = {**HEADERS, "X-Authenticated-User-Id": "retake-user"}
+    first = client.post("/api/attempts", headers=retake_headers, json={"scenarioSlug": "governance-risk-compliance"})
+    assert first.status_code == 201
+    assert first.json()["attemptNumber"] == 1
+    first_id = first.json()["id"]
+    client.post(f"/api/attempts/{first_id}/submit", headers=retake_headers)
+
+    second = client.post("/api/attempts", headers=retake_headers, json={"scenarioSlug": "governance-risk-compliance"})
+    assert second.status_code == 201
+    assert second.json()["attemptNumber"] == 2
+    second_id = second.json()["id"]
+    client.post(f"/api/attempts/{second_id}/submit", headers=retake_headers)
+
+    res1 = client.get(f"/api/results/{first_id}", headers=retake_headers).json()
+    res2 = client.get(f"/api/results/{second_id}", headers=retake_headers).json()
+    assert res1["attemptNumber"] == 1
+    assert res2["attemptNumber"] == 2

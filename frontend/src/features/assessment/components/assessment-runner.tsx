@@ -173,7 +173,7 @@ export function AssessmentRunner({ attemptId, initialWorkspace }: { attemptId: s
       <div className="runner-heading">
         <div>
           <button className="back-link" onClick={() => router.push("/assessments")}><ArrowLeft size={15} /> All assessments</button>
-          <div className="eyebrow">{attempt.scenario.function} · {attempt.scenario.pillar}</div>
+          <div className="eyebrow">{attempt.scenario.function} · {attempt.scenario.pillar} · ATTEMPT #{attempt.attemptNumber ?? 1}</div>
           <h1>{attempt.scenario.title}</h1><p>{attempt.scenario.summary}</p>
         </div>
         <div className="runner-progress-card"><span>ASSESSMENT PROGRESS</span><strong>{answeredCount}<small> / {tasks.length}</small></strong><div className="progress-track"><i style={{ width: `${(answeredCount / tasks.length) * 100}%` }} /></div><small>{Math.round((answeredCount / tasks.length) * 100)}% answered</small></div>

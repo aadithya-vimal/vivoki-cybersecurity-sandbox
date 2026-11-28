@@ -34,6 +34,24 @@ def answers_for_attempt(db: Session, attempt_id: str) -> dict[str, Any]:
     return answers
 
 
+def attempt_number_map(db: Session, user_id: str) -> dict[str, int]:
+    rows = db.scalars(
+        select(AssessmentAttempt)
+        .where(AssessmentAttempt.user_id == user_id)
+        .order_by(AssessmentAttempt.started_at.asc(), AssessmentAttempt.id.asc())
+    ).all()
+    counts: dict[str, int] = {}
+    mapping: dict[str, int] = {}
+    for row in rows:
+        counts[row.scenario_slug] = counts.get(row.scenario_slug, 0) + 1
+        mapping[row.id] = counts[row.scenario_slug]
+    return mapping
+
+
+def attempt_number_for(db: Session, attempt: AssessmentAttempt) -> int:
+    return attempt_number_map(db, attempt.user_id).get(attempt.id, 1)
+
+
 def attempt_payload(db: Session, attempt: AssessmentAttempt, include_scenario: bool = True) -> dict[str, Any]:
     scenario = get_scenario(attempt.scenario_slug)
     actions = db.scalars(
@@ -44,6 +62,7 @@ def attempt_payload(db: Session, attempt: AssessmentAttempt, include_scenario: b
     payload = {
         "id": attempt.id,
         "scenarioSlug": attempt.scenario_slug,
+        "attemptNumber": attempt_number_for(db, attempt),
         "status": attempt.status,
         "startedAt": attempt.started_at.isoformat(),
         "submittedAt": attempt.submitted_at.isoformat() if attempt.submitted_at else None,

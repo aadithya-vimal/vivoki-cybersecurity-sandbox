@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, Award, BadgeCheck, BookOpen, CheckCircle2, CirclePlay, Clock3, Compass, ShieldCheck, Target, TriangleAlert } from "lucide-react";
+import { ArrowRight, Award, BadgeCheck, BookOpen, CheckCircle2, CirclePlay, Clock3, Compass, RotateCcw, ShieldCheck, Target, TriangleAlert } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { apiFetch } from "@/lib/api";
 import { Panel } from "@/components/ui/panel";
@@ -24,14 +25,31 @@ type DashboardData = {
   earnedBadgesCount: number;
   totalBadgesCount: number;
   performanceTrend: ScoreTrendPoint[];
-  recentAttempts: { id: string; title: string; status: string; startedAt: string; score: number | null }[];
+  recentAttempts: { id: string; scenarioSlug?: string; attemptNumber?: number; title: string; status: string; startedAt: string; score: number | null }[];
 };
 
 export default function DashboardPage() {
+  const router = useRouter();
   const [data, setData] = useState<DashboardData | null>(null);
   const [trendMode, setTrendMode] = useState<"overall" | "competencies">("overall");
+  const [retakingId, setRetakingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   useEffect(() => { apiFetch<DashboardData>("dashboard").then(setData).catch((caught) => setError(caught.message)); }, []);
+
+  async function retakeScenario(attemptId: string, scenarioSlug?: string) {
+    if (!scenarioSlug || retakingId) return;
+    setRetakingId(attemptId);
+    try {
+      const created = await apiFetch<{ id: string }>("attempts", {
+        method: "POST",
+        body: JSON.stringify({ scenarioSlug }),
+      });
+      router.push(`/attempts/${created.id}`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to start retake.");
+      setRetakingId(null);
+    }
+  }
 
   return (
     <motion.div className="page-stack" initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
@@ -184,7 +202,7 @@ export default function DashboardPage() {
 
         <Panel>
           <div className="panel-heading"><div><div className="panel-kicker">RECENT ACTIVITY</div><h2>Your assessments</h2></div><Link href="/assessments" className="text-link">View all <ArrowRight size={14} /></Link></div>
-          {data.recentAttempts.length === 0 ? <div className="empty-inline"><BookOpen size={20} /><div><strong>No assessment activity yet</strong><span>Choose a scenario to begin your first investigation.</span></div><Link href="/assessments" className="button button-secondary">Browse scenarios</Link></div> : <div className="recent-list">{data.recentAttempts.map((item) => <div className="recent-row" key={item.id}><span className="recent-icon"><ShieldCheck size={16} /></span><div className="recent-main"><strong>{item.title}</strong><small>{new Date(item.startedAt).toLocaleString()}</small></div><span className={`status-tag ${item.status}`}>{item.status === "completed" ? "Completed" : "In progress"}</span>{item.score !== null && <strong className="recent-score">{item.score}</strong>}{item.status !== "completed" && <Link href={`/attempts/${item.id}`} className="button button-secondary" style={{ minHeight: 30, padding: "0 10px", fontSize: 11 }}>Continue</Link>}<Link className="icon-link" href={item.status === "completed" ? `/results/${item.id}/assessment-summary` : `/attempts/${item.id}`}><ArrowRight size={15} /></Link></div>)}</div>}
+          {data.recentAttempts.length === 0 ? <div className="empty-inline"><BookOpen size={20} /><div><strong>No assessment activity yet</strong><span>Choose a scenario to begin your first investigation.</span></div><Link href="/assessments" className="button button-secondary">Browse scenarios</Link></div> : <div className="recent-list">{data.recentAttempts.map((item) => <div className="recent-row" key={item.id}><span className="recent-icon"><ShieldCheck size={16} /></span><div className="recent-main"><strong>{item.title} <span style={{ marginLeft: 6, padding: "2px 6px", borderRadius: 6, background: "rgba(59,130,246,0.16)", color: "#93c5fd", fontSize: 10 }}>Attempt #{item.attemptNumber ?? 1}</span></strong><small>{new Date(item.startedAt).toLocaleString()}</small></div><span className={`status-tag ${item.status}`}>{item.status === "completed" ? "Completed" : "In progress"}</span>{item.score !== null && <strong className="recent-score">{item.score}</strong>}{item.status === "completed" && item.scenarioSlug ? <button type="button" className="button button-secondary" style={{ minHeight: 30, padding: "0 10px", fontSize: 11 }} onClick={() => void retakeScenario(item.id, item.scenarioSlug)} disabled={retakingId === item.id}><RotateCcw size={12} /> {retakingId === item.id ? "Starting…" : "Retake"}</button> : <Link href={`/attempts/${item.id}`} className="button button-secondary" style={{ minHeight: 30, padding: "0 10px", fontSize: 11 }}>Continue</Link>}<Link className="icon-link" href={item.status === "completed" ? `/results/${item.id}/assessment-summary` : `/attempts/${item.id}`}><ArrowRight size={15} /></Link></div>)}</div>}
         </Panel>
         <div className="dashboard-foot-grid"><div className="foot-note"><Clock3 size={16} /><div><strong>Designed for deliberate judgement</strong><span>Each scenario rewards evidence-based reasoning, proportionate action and clear communication.</span></div></div><div className="foot-note"><ShieldCheck size={16} /><div><strong>Fictional, contained exercises</strong><span>No real systems, accounts or networks are accessed by these assessments.</span></div></div></div>
       </>}
