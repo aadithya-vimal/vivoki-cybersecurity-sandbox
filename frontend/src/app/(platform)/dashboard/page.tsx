@@ -121,7 +121,7 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {data.completed > 0 ? (
+        {(data.completed > 0 || (data.performanceTrend && data.performanceTrend.length > 0)) ? (
           <div className="dashboard-grid-main">
             <Panel>
               <div className="panel-heading">
@@ -146,7 +146,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               {trendMode === "overall" ? (
-                <div className="chart-legend"><span><i /> Weighted readiness score</span><small>{data.completed} completed {data.completed === 1 ? "attempt" : "attempts"} · Scale 0–100</small></div>
+                <div className="chart-legend"><span><i /> Weighted readiness score</span><small>{data.performanceTrend.length} {data.performanceTrend.length === 1 ? "milestone" : "milestones"} (baseline + scenarios) · Scale 0–100</small></div>
               ) : (
                 <div className="chart-legend" style={{ gap: 12, flexWrap: "wrap" }}>
                   <span><i style={{ background: "#43c7bd" }} /> Evidence (30%)</span>

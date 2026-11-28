@@ -188,6 +188,22 @@ def dashboard(user_id: str = Depends(current_user_id), db: Session = Depends(get
         )
 
     baseline = get_saved_baseline(db, user_id)
+    if baseline and baseline.get("completedAt"):
+        b_skills = baseline.get("skills", {})
+        performance_trend.insert(
+            0,
+            {
+                "attemptId": "baseline",
+                "label": "BASELINE",
+                "title": "Foundational Cybersecurity Diagnostic (18 Qs)",
+                "function": "BASELINE",
+                "score": baseline.get("overallScore", 0),
+                "evidence": b_skills.get("evidence", {}).get("percentage", 0),
+                "risk": b_skills.get("risk", {}).get("percentage", 0),
+                "communication": b_skills.get("communication", {}).get("percentage", 0),
+                "submittedAt": baseline["completedAt"],
+            },
+        )
     baseline_domains = (baseline or {}).get("domains", {})
     well_roundedness = []
     for dom in ("GOVERN", "IDENTIFY", "PROTECT", "DETECT", "RESPOND", "RECOVER"):

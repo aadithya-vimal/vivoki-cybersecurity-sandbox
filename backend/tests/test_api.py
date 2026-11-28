@@ -203,3 +203,6 @@ def test_baseline_diagnostic_and_badges():
     dash = client.get("/api/dashboard", headers=diag_headers).json()
     assert len(dash["wellRoundedness"]) == 6
     assert dash["earnedBadgesCount"] >= 5
+    assert len(dash["performanceTrend"]) == 1
+    assert dash["performanceTrend"][0]["function"] == "BASELINE"
+    assert dash["performanceTrend"][0]["score"] == 100.0
