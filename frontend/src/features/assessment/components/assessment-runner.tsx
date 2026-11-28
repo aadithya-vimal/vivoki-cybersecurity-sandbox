@@ -24,12 +24,12 @@ function isAnswered(answer: unknown): boolean {
   return false;
 }
 
-export function AssessmentRunner({ attemptId }: { attemptId: string }) {
+export function AssessmentRunner({ attemptId, initialWorkspace }: { attemptId: string; initialWorkspace?: Workspace }) {
   const router = useRouter();
   const [attempt, setAttempt] = useState<AssessmentAttempt | null>(null);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
   const [taskIndex, setTaskIndex] = useState(0);
-  const [workspace, setWorkspace] = useState<Workspace>("evidence");
+  const [workspace, setWorkspace] = useState<Workspace>(initialWorkspace || "evidence");
   const [activeEvidence, setActiveEvidence] = useState<string | null>(null);
   const [activeMessage, setActiveMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,12 +45,18 @@ export function AssessmentRunner({ attemptId }: { attemptId: string }) {
       if (!alive) return;
       setAttempt(data);
       setAnswers(data.answers || {});
-      const first = data.scenario.tasks[0];
-      if (first?.workspace) setWorkspace(first.workspace as Workspace);
-      if (data.status === "completed") router.replace(`/results/${attemptId}`);
+      if (initialWorkspace) {
+        setWorkspace(initialWorkspace);
+        const matchingIdx = data.scenario.tasks.findIndex((t) => t.workspace === initialWorkspace);
+        if (matchingIdx >= 0) setTaskIndex(matchingIdx);
+      } else {
+        const first = data.scenario.tasks[0];
+        if (first?.workspace) setWorkspace(first.workspace as Workspace);
+      }
+      if (data.status === "completed") router.replace(`/results/${attemptId}/assessment-summary`);
     }).catch((caught) => setError(caught instanceof Error ? caught.message : "Unable to load assessment."));
     return () => { alive = false; };
-  }, [attemptId, router]);
+  }, [attemptId, initialWorkspace, router]);
 
   useEffect(() => {
     if (!attempt) return;
@@ -134,7 +140,7 @@ export function AssessmentRunner({ attemptId }: { attemptId: string }) {
         return;
       }
       await apiFetch<{ overallScore: number }>(`attempts/${attemptId}/submit`, { method: "POST", body: "{}" });
-      router.push(`/results/${attemptId}`);
+      router.push(`/results/${attemptId}/assessment-summary`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Submission failed.");
       setShowSubmitModal(false);

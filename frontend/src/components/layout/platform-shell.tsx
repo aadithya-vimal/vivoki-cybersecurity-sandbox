@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { Activity, ArrowUpRight, BookOpen, ChevronDown, CircleHelp, ClipboardList, LayoutDashboard, LogOut, Settings, ShieldCheck } from "lucide-react";
+import { Activity, BookOpen, ChevronDown, CircleHelp, ClipboardList, LayoutDashboard, LogOut, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch, initials } from "@/lib/api";
@@ -45,35 +45,23 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
   const user = session.user;
   const shownName = profileOverride.displayName || user.name;
   const shownAvatar = profileOverride.avatarUrl || user.image || "";
+
   return (
     <div className="app-frame">
-      <aside className="sidebar">
-        <div className="sidebar-brand"><Brand /></div>
-        <div className="workspace-label">WORKSPACE</div>
-        <nav className="sidebar-nav" aria-label="Main navigation">
-          {navigation.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
-            return (
-              <Link key={href} href={href} className={`nav-link ${active ? "active" : ""}`}>
-                <Icon size={17} strokeWidth={1.8} />
-                <span>{label}</span>
-                {active && <motion.i layoutId="nav-active" className="nav-active-mark" />}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="sidebar-spacer" />
-        <div className="sidebar-note">
-          <div className="sidebar-note-icon"><ShieldCheck size={17} /></div>
-          <div><strong>Assessment sandbox</strong><span>Fictional scenarios · v1.0</span></div>
-        </div>
-        <button className="nav-link help-link" onClick={() => router.push("/documentation")}><CircleHelp size={17} /> Help & rubric <ArrowUpRight size={14} /></button>
-        <div className="sidebar-footer">VIVOKI · CYBERSECURITY</div>
-      </aside>
-
       <div className="app-main">
         <header className="topbar">
-          <div className="topbar-context"><span className="status-dot" /> <span>Assessment environment</span><span className="topbar-divider">/</span><span className="topbar-current">{pathname.split("/")[1]?.replace(/-/g, " ") || "overview"}</span></div>
+          <div className="topbar-left">
+            <Link href="/dashboard" aria-label="Vivoki Cybersecurity home">
+              <Brand />
+            </Link>
+            <div className="topbar-context">
+              <span className="topbar-divider">/</span>
+              <span className="status-dot" />
+              <span>Assessment environment</span>
+              <span className="topbar-divider">/</span>
+              <span className="topbar-current">{pathname.split("/")[1]?.replace(/-/g, " ") || "overview"}</span>
+            </div>
+          </div>
           <div className="topbar-actions">
             <div className="environment-chip"><Activity size={13} /> SYSTEM OPERATIONAL</div>
             <div className="profile-wrap">
@@ -96,8 +84,28 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
         </header>
+
         <main className="page-content">{children}</main>
       </div>
+
+      <nav className="bottom-navbar" aria-label="Main navigation">
+        <div className="bottom-navbar-inner">
+          {navigation.map(({ href, label, icon: Icon }) => {
+            const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
+            return (
+              <Link key={href} href={href} className={`bottom-nav-link ${active ? "active" : ""}`}>
+                <Icon size={17} strokeWidth={1.85} />
+                <span>{label}</span>
+                {active && <motion.i layoutId="bottom-nav-active" className="bottom-nav-active-mark" />}
+              </Link>
+            );
+          })}
+          <button className="bottom-nav-link" onClick={() => router.push("/documentation#scoring")}>
+            <CircleHelp size={17} strokeWidth={1.85} />
+            <span>Rubric</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

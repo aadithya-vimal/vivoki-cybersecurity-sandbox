@@ -16,8 +16,8 @@ export function TriageWorkspace({
   return (
     <div className="workspace-content">
       <div className="panel-kicker">INTERACTIVE TRIAGE WORKSPACE</div>
-      <h2>Classify findings and select actions</h2>
-      <p className="section-intro">Your current task is shown below. Use the available evidence to support each decision.</p>
+      <h2>Interactive Triage Workspace</h2>
+      <p className="section-intro">A workspace where users classify findings, make decisions, and select appropriate actions.</p>
       {currentTask.workspace === "triage"
         ? <TaskInteraction task={currentTask} value={currentAnswer} onChange={(answer) => onSaveAnswer(currentTask, answer)} />
         : <div className="workspace-tip"><Info size={15} /><span>Open a triage task from the investigation list to classify findings and record response decisions.</span></div>}

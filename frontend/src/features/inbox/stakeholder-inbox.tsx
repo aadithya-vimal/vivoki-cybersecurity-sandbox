@@ -18,7 +18,11 @@ export function StakeholderInbox({
   return (
     <div className="workspace-content">
       <div className="workspace-header">
-        <div><div className="panel-kicker">STAKEHOLDER INBOX</div><h2>{selectedMessage ? selectedMessage.subject : "Incident communications"}</h2></div>
+        <div>
+          <div className="panel-kicker">STAKEHOLDER INBOX</div>
+          <h2>{selectedMessage ? selectedMessage.subject : "Stakeholder Inbox"}</h2>
+          <p className="section-intro">A messaging interface where users review incoming communications and compose responses.</p>
+        </div>
         <span className="workspace-count">{messages.length} MESSAGES</span>
       </div>
       {selectedMessage ? (

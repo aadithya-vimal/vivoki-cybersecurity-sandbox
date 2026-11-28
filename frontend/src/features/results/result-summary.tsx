@@ -47,7 +47,7 @@ export function ResultSummary() {
     <motion.div className="page-stack result-page" initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
       <Link href="/assessments" className="back-link"><ArrowLeft size={15} /> Assessment catalogue</Link>
       <div className="page-heading">
-        <div><div className="eyebrow">ASSESSMENT SUMMARY</div><h1>{result.scenarioTitle}</h1><p>Your decisions have been evaluated against the published assessment rubric.</p></div>
+        <div><div className="eyebrow">ASSESSMENT SUMMARY</div><h1>Assessment Summary — {result.scenarioTitle}</h1><p>A final screen displaying the user&apos;s performance across the three skills.</p></div>
         <button className="button button-secondary" onClick={() => window.print()}><Download size={15} /> Print summary</button>
       </div>
       <div className="result-hero panel">

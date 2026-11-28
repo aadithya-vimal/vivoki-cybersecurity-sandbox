@@ -18,7 +18,11 @@ export function EvidenceVault({
   return (
     <div className="workspace-content">
       <div className="workspace-header">
-        <div><div className="panel-kicker">EVIDENCE VAULT</div><h2>{selectedEvidence ? selectedEvidence.title : "Review the available evidence"}</h2></div>
+        <div>
+          <div className="panel-kicker">EVIDENCE VAULT</div>
+          <h2>{selectedEvidence ? selectedEvidence.title : "Evidence Vault"}</h2>
+          <p className="section-intro">A structured area where users can access and inspect provided files and evidence.</p>
+        </div>
         <span className="workspace-count">{evidence.length} RECORDS</span>
       </div>
       {selectedEvidence ? (
