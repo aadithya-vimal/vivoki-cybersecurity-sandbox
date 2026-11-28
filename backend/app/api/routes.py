@@ -173,3 +173,49 @@ async def upload_asset(file: UploadFile = File(...), user_id: str = Depends(curr
         file.filename or "evidence", content, file.content_type or "application/octet-stream"
     )
     return {"key": stored.key, "storage": stored.backend, "uploadedBy": user_id, "size": len(content)}
+
+
+# --- Audit events ---
+
+class RecordAuditEvent(BaseModel):
+    eventType: str = Field(min_length=3, max_length=64)
+    payload: dict[str, Any] = Field(default_factory=dict)
+
+@router.post("/attempts/{attempt_id}/audit", status_code=201)
+def record_audit_event(
+    attempt_id: str, body: RecordAuditEvent,
+    user_id: str = Depends(current_user_id), db: Session = Depends(get_db)
+):
+    from app.modules.audit.service import record_event, ALLOWED_EVENT_TYPES
+    attempt = owned_attempt(db, attempt_id, user_id)
+    if body.eventType not in ALLOWED_EVENT_TYPES:
+        raise HTTPException(status_code=422, detail="Unsupported audit event type")
+    event = record_event(db, attempt.id, user_id, body.eventType, body.payload)
+    return {"recorded": True, "eventId": event.id}
+
+@router.get("/attempts/{attempt_id}/audit")
+def get_audit_events(
+    attempt_id: str, user_id: str = Depends(current_user_id), db: Session = Depends(get_db)
+):
+    from app.modules.audit.service import list_events
+    attempt = owned_attempt(db, attempt_id, user_id)
+    return {"attemptId": attempt.id, "events": list_events(db, attempt.id)}
+
+# --- User profile ---
+
+class UpdateProfile(BaseModel):
+    displayName: str | None = Field(default=None, max_length=128)
+    preferences: dict[str, Any] | None = Field(default=None)
+
+@router.get("/users/profile")
+def get_profile(user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
+    from app.modules.users.service import get_or_create_profile, profile_to_dict
+    return profile_to_dict(get_or_create_profile(db, user_id))
+
+@router.patch("/users/profile")
+def update_user_profile(
+    body: UpdateProfile, user_id: str = Depends(current_user_id), db: Session = Depends(get_db)
+):
+    from app.modules.users.service import update_profile, profile_to_dict
+    profile = update_profile(db, user_id, display_name=body.displayName, preferences=body.preferences)
+    return profile_to_dict(profile)
