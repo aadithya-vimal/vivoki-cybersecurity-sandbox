@@ -6,14 +6,19 @@ import { betterAuth } from "better-auth";
 import fs from "node:fs";
 import path from "node:path";
 
+const isImageBuild = process.env.AUTH_BUILD_PHASE === "1";
 const databasePath = process.env.AUTH_DB_PATH || path.join(process.cwd(), "data", "auth.sqlite");
-fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+if (!isImageBuild) {
+  fs.mkdirSync(path.dirname(databasePath), { recursive: true });
+}
 
-const sqlite = process.env.AUTH_DATABASE_URL ? null : new Database(databasePath);
+const sqlite = process.env.AUTH_DATABASE_URL ? null : new Database(isImageBuild ? ":memory:" : databasePath);
 if (sqlite) {
-  sqlite.pragma("journal_mode = WAL");
-  sqlite.pragma("foreign_keys = ON");
   sqlite.pragma("busy_timeout = 30000");
+  if (!isImageBuild) {
+    sqlite.pragma("journal_mode = WAL");
+  }
+  sqlite.pragma("foreign_keys = ON");
 }
 
 const postgres = process.env.AUTH_DATABASE_URL
@@ -33,7 +38,6 @@ const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS || appUrl)
 // build-only secret lets the route be analysed without embedding the real
 // runtime credential in the image. The runtime container does not inherit this
 // flag and must receive BETTER_AUTH_SECRET from docker-compose/.env.
-const isImageBuild = process.env.AUTH_BUILD_PHASE === "1";
 const authSecret =
   process.env.BETTER_AUTH_SECRET ||
   (isImageBuild
