@@ -175,9 +175,9 @@ export function AssessmentRunner({ attemptId }: { attemptId: string }) {
 
       <div className="runner-toolbar">
         <div className="workspace-tabs" role="tablist" aria-label="Assessment workspaces">
-          <button className={workspace === "evidence" ? "selected" : ""} onClick={() => { setWorkspace("evidence"); void track("task_opened", currentTask.id); }}><FileSearch size={15} /> Evidence vault <span>{attempt.scenario.evidence.length}</span></button>
-          <button className={workspace === "triage" ? "selected" : ""} onClick={() => { setWorkspace("triage"); void track("triage_opened", currentTask.id); }}><ShieldAlert size={15} /> Triage workspace</button>
-          <button className={workspace === "inbox" ? "selected" : ""} onClick={() => setWorkspace("inbox")}><Inbox size={15} /> Stakeholder inbox <span>{attempt.scenario.messages.length}</span></button>
+          <button className={workspace === "evidence" ? "selected" : ""} onClick={() => { setWorkspace("evidence"); void track("task_opened", currentTask.id); }}><FileSearch size={15} /> Evidence Vault <span>{attempt.scenario.evidence.length}</span></button>
+          <button className={workspace === "triage" ? "selected" : ""} onClick={() => { setWorkspace("triage"); void track("triage_opened", currentTask.id); }}><ShieldAlert size={15} /> Interactive Triage Workspace</button>
+          <button className={workspace === "inbox" ? "selected" : ""} onClick={() => setWorkspace("inbox")}><Inbox size={15} /> Stakeholder Inbox <span>{attempt.scenario.messages.length}</span></button>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <div className={`save-status ${saveStatus === "saving" ? "saving" : saveStatus === "saved" ? "saved" : saveStatus === "error" ? "error" : ""}`}>

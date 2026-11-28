@@ -15,7 +15,7 @@ export function TriageWorkspace({
 }) {
   return (
     <div className="workspace-content">
-      <div className="panel-kicker">INTERACTIVE TRIAGE</div>
+      <div className="panel-kicker">INTERACTIVE TRIAGE WORKSPACE</div>
       <h2>Classify findings and select actions</h2>
       <p className="section-intro">Your current task is shown below. Use the available evidence to support each decision.</p>
       {currentTask.workspace === "triage"
