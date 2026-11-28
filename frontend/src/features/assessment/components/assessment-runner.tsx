@@ -37,7 +37,33 @@ export function AssessmentRunner({ attemptId, initialWorkspace }: { attemptId: s
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [integrityEvents, setIntegrityEvents] = useState(0);
+  const [pinnedIds, setPinnedIds] = useState<string[]>([]);
+  const [evidenceNotes, setEvidenceNotes] = useState<Record<string, string>>({});
+  const [readMsgIds, setReadMsgIds] = useState<string[]>([]);
+  const [starredMsgIds, setStarredMsgIds] = useState<string[]>([]);
   const pendingSaves = useRef<Map<string, Promise<boolean>>>(new Map());
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(`vivoki-attempt-meta-${attemptId}`);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed.pinnedIds)) setPinnedIds(parsed.pinnedIds);
+        if (parsed.evidenceNotes && typeof parsed.evidenceNotes === "object") setEvidenceNotes(parsed.evidenceNotes);
+        if (Array.isArray(parsed.readMsgIds)) setReadMsgIds(parsed.readMsgIds);
+        if (Array.isArray(parsed.starredMsgIds)) setStarredMsgIds(parsed.starredMsgIds);
+      }
+    } catch {}
+  }, [attemptId]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(
+        `vivoki-attempt-meta-${attemptId}`,
+        JSON.stringify({ pinnedIds, evidenceNotes, readMsgIds, starredMsgIds }),
+      );
+    } catch {}
+  }, [attemptId, pinnedIds, evidenceNotes, readMsgIds, starredMsgIds]);
 
   useEffect(() => {
     let alive = true;
@@ -124,7 +150,33 @@ export function AssessmentRunner({ attemptId, initialWorkspace }: { attemptId: s
 
   async function openMessage(id: string) {
     setActiveMessage(id);
+    setReadMsgIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     try { await track("message_viewed", id); } catch { /* Reading is not blocked by telemetry. */ }
+  }
+
+  function togglePinEvidence(id: string) {
+    setPinnedIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  function saveEvidenceNote(id: string, note: string) {
+    setEvidenceNotes((prev) => ({ ...prev, [id]: note }));
+  }
+
+  function toggleStarMessage(id: string) {
+    setStarredMsgIds((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  function citeSnippetInWrittenTask(snippet: string) {
+    const writtenIdx = tasks.findIndex((t) => t.type === "written");
+    const targetTask = writtenIdx >= 0 ? tasks[writtenIdx] : currentTask;
+    if (!targetTask) return;
+    const existing = typeof answers[targetTask.id] === "string" ? (answers[targetTask.id] as string) : "";
+    const nextText = existing ? `${existing.trimEnd()}\n${snippet}` : snippet;
+    void saveAnswer(targetTask, nextText);
+    if (writtenIdx >= 0) {
+      setTaskIndex(writtenIdx);
+      setWorkspace(targetTask.workspace as Workspace);
+    }
   }
 
   async function submitAssessment() {
@@ -221,6 +273,11 @@ export function AssessmentRunner({ attemptId, initialWorkspace }: { attemptId: s
               selectedEvidence={selectedEvidence}
               currentTask={currentTask}
               currentAnswer={currentAnswer}
+              pinnedIds={pinnedIds}
+              notes={evidenceNotes}
+              onTogglePin={togglePinEvidence}
+              onSaveNote={saveEvidenceNote}
+              onCiteEvidence={(ev) => citeSnippetInWrittenTask(`[Evidence: ${ev.title} (${ev.source})] `)}
               onOpenEvidence={(id) => void openEvidence(id)}
               onCloseEvidence={() => setActiveEvidence(null)}
               onSaveAnswer={(task, answer) => void saveAnswer(task, answer)}
@@ -231,6 +288,8 @@ export function AssessmentRunner({ attemptId, initialWorkspace }: { attemptId: s
               scenario={attempt.scenario}
               currentTask={currentTask}
               currentAnswer={currentAnswer}
+              allAnswers={answers}
+              onOpenEvidence={(id) => { setWorkspace("evidence"); void openEvidence(id); }}
               onSaveAnswer={(task, answer) => void saveAnswer(task, answer)}
             />
           )}
@@ -240,6 +299,11 @@ export function AssessmentRunner({ attemptId, initialWorkspace }: { attemptId: s
               selectedMessage={selectedMessage}
               currentTask={currentTask}
               currentAnswer={currentAnswer}
+              readIds={readMsgIds}
+              starredIds={starredMsgIds}
+              pinnedEvidence={attempt.scenario.evidence.filter((e) => pinnedIds.includes(e.id))}
+              onToggleStar={toggleStarMessage}
+              onCiteSnippet={citeSnippetInWrittenTask}
               onOpenMessage={(id) => void openMessage(id)}
               onCloseMessage={() => setActiveMessage(null)}
               onSaveAnswer={(task, answer) => void saveAnswer(task, answer)}
