@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { Activity, Award, BookOpen, ChevronDown, CircleHelp, ClipboardList, LayoutDashboard, LogOut, Settings } from "lucide-react";
+import { Activity, Award, BookOpen, ChevronDown, CircleHelp, ClipboardList, History, LayoutDashboard, LogOut, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { apiFetch, initials } from "@/lib/api";
@@ -13,6 +13,7 @@ import { SignalLoader } from "@/components/ui/signal-loader";
 const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/assessments", label: "Assessments", icon: ClipboardList },
+  { href: "/history", label: "History", icon: History },
   { href: "/badges", label: "Badges", icon: Award },
   { href: "/rubric", label: "Rubric", icon: CircleHelp },
   { href: "/documentation", label: "Evaluator guide", icon: BookOpen },
