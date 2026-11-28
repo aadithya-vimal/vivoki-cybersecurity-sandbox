@@ -4,7 +4,15 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Vivoki Cybersecurity Sandbox", template: "%s · Vivoki" },
   description: "A practical cybersecurity and compliance assessment environment.",
-  icons: { icon: "/brand/favicon.svg" },
+  icons: {
+    icon: [
+      { url: "/brand/favicon.ico", sizes: "any" },
+      { url: "/brand/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+      { url: "/brand/favicon-16x16.png", type: "image/png", sizes: "16x16" },
+    ],
+    apple: [{ url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  manifest: "/brand/site.webmanifest",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
