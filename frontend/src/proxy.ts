@@ -18,6 +18,7 @@ export const config = {
     "/attempts/:path*",
     "/results/:path*",
     "/documentation/:path*",
+    "/rubric/:path*",
     "/badges/:path*",
     "/settings/:path*",
     "/onboarding/:path*",

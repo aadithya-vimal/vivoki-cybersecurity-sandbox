@@ -14,6 +14,7 @@ const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/assessments", label: "Assessments", icon: ClipboardList },
   { href: "/badges", label: "Badges", icon: Award },
+  { href: "/rubric", label: "Rubric", icon: CircleHelp },
   { href: "/documentation", label: "Evaluator guide", icon: BookOpen },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
@@ -101,10 +102,6 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
-          <button className="bottom-nav-link" onClick={() => router.push("/documentation#scoring")}>
-            <CircleHelp size={17} strokeWidth={1.85} />
-            <span>Rubric</span>
-          </button>
         </div>
       </nav>
     </div>
