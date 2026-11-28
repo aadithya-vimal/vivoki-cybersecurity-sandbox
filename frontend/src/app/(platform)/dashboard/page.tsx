@@ -10,6 +10,7 @@ import { ScoreTrend, type ScoreTrendPoint } from "@/components/visuals/score-tre
 import { WellRoundednessRadar, type WellRoundednessPoint } from "@/components/visuals/well-roundedness-radar";
 import { OperationsMap } from "@/components/visuals/operations-map";
 import { SignalLoader } from "@/components/ui/signal-loader";
+import { CoreWorkspacesSection } from "@/components/ui/core-workspaces";
 
 type DashboardData = {
   totalAssessments: number;
@@ -175,6 +176,11 @@ export default function DashboardPage() {
             </div>
           </Panel>
         )}
+
+        <CoreWorkspacesSection
+          inProgressAttemptId={data.recentAttempts.find((a) => a.status !== "completed")?.id}
+          completedAttemptId={data.recentAttempts.find((a) => a.status === "completed")?.id}
+        />
 
         <Panel>
           <div className="panel-heading"><div><div className="panel-kicker">RECENT ACTIVITY</div><h2>Your assessments</h2></div><Link href="/assessments" className="text-link">View all <ArrowRight size={14} /></Link></div>
