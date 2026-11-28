@@ -81,3 +81,20 @@ def test_attempt_cannot_be_read_by_another_user():
     other_user_headers = {**HEADERS, "X-Authenticated-User-Id": "another-user"}
     response = client.get(f"/api/attempts/{attempt_id}", headers=other_user_headers)
     assert response.status_code == 404
+
+
+def test_audit_event_recording():
+    started = client.post("/api/attempts", headers=HEADERS, json={"scenarioSlug": "governance-risk-compliance"})
+    attempt_id = started.json()["id"]
+    r = client.post(f"/api/attempts/{attempt_id}/audit", headers=HEADERS, json={"eventType": "tab_hidden", "payload": {"ts": 1234}})
+    assert r.status_code == 201
+    r2 = client.get(f"/api/attempts/{attempt_id}/audit", headers=HEADERS)
+    assert r2.status_code == 200
+    assert len(r2.json()["events"]) == 1
+
+def test_user_profile_operations():
+    r = client.get("/api/users/profile", headers=HEADERS)
+    assert r.status_code == 200
+    r2 = client.patch("/api/users/profile", headers=HEADERS, json={"displayName": "Test Candidate"})
+    assert r2.status_code == 200
+    assert r2.json()["displayName"] == "Test Candidate"
