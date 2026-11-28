@@ -31,22 +31,35 @@ export default function DashboardPage() {
           <Metric icon={<BadgeCheck size={17} />} label="Completed" value={data.completed} detail="Submitted assessments" />
           <Metric icon={<Target size={17} />} label="Average score" value={data.averageScore === null ? "—" : `${data.averageScore}`} detail="Weighted out of 100" />
         </div>
-        <div className="dashboard-grid-main">
+        {data.completed > 0 ? (
+          <div className="dashboard-grid-main">
+            <Panel>
+              <div className="panel-heading"><div><div className="panel-kicker">CAPABILITY SNAPSHOT</div><h2>Assessment performance</h2></div><span className="panel-period">Illustrative trend</span></div>
+              <div className="chart-legend"><span><i /> Readiness score</span><small>Scale 0–100</small></div>
+              <ScoreTrend />
+              <div className="chart-caption">This sample trend is a visual reference until enough completed attempts exist for a meaningful personal trend.</div>
+            </Panel>
+            <Panel>
+              <div className="panel-heading"><div><div className="panel-kicker">HOW THE WORKSPACE CONNECTS</div><h2>Investigation flow</h2></div><span className="live-label"><i /> LIVE MODEL</span></div>
+              <OperationsMap />
+              <div className="map-footnote">Evidence informs triage. Decisions are recorded and evaluated in context.</div>
+            </Panel>
+          </div>
+        ) : (
           <Panel>
-            <div className="panel-heading"><div><div className="panel-kicker">CAPABILITY SNAPSHOT</div><h2>Assessment performance</h2></div><span className="panel-period">Illustrative trend</span></div>
-            <div className="chart-legend"><span><i /> Readiness score</span><small>Scale 0–100</small></div>
-            <ScoreTrend />
-            <div className="chart-caption">This sample trend is a visual reference until enough completed attempts exist for a meaningful personal trend.</div>
+            <div style={{ textAlign: "center", padding: "32px 24px" }}>
+              <div style={{ fontSize: 48, marginBottom: 12 }}>🛡️</div>
+              <h2 style={{ margin: "0 0 8px", fontSize: 20 }}>Start your first assessment</h2>
+              <p style={{ margin: "0 0 20px", color: "var(--text-soft)", fontSize: 13 }}>
+                Complete an assessment to see your competency performance, score trends and investigation history here.
+              </p>
+              <Link href="/assessments" className="button button-primary">Browse assessments</Link>
+            </div>
           </Panel>
-          <Panel>
-            <div className="panel-heading"><div><div className="panel-kicker">HOW THE WORKSPACE CONNECTS</div><h2>Investigation flow</h2></div><span className="live-label"><i /> LIVE MODEL</span></div>
-            <OperationsMap />
-            <div className="map-footnote">Evidence informs triage. Decisions are recorded and evaluated in context.</div>
-          </Panel>
-        </div>
+        )}
         <Panel>
           <div className="panel-heading"><div><div className="panel-kicker">RECENT ACTIVITY</div><h2>Your assessments</h2></div><Link href="/assessments" className="text-link">View all <ArrowRight size={14} /></Link></div>
-          {data.recentAttempts.length === 0 ? <div className="empty-inline"><BookOpen size={20} /><div><strong>No assessment activity yet</strong><span>Choose a scenario to begin your first investigation.</span></div><Link href="/assessments" className="button button-secondary">Browse scenarios</Link></div> : <div className="recent-list">{data.recentAttempts.map((item) => <div className="recent-row" key={item.id}><span className="recent-icon"><ShieldCheck size={16} /></span><div className="recent-main"><strong>{item.title}</strong><small>{new Date(item.startedAt).toLocaleString()}</small></div><span className={`status-tag ${item.status}`}>{item.status === "completed" ? "Completed" : "In progress"}</span>{item.score !== null && <strong className="recent-score">{item.score}</strong>}<Link className="icon-link" href={item.status === "completed" ? `/results/${item.id}` : `/attempts/${item.id}`}><ArrowRight size={15} /></Link></div>)}</div>}
+          {data.recentAttempts.length === 0 ? <div className="empty-inline"><BookOpen size={20} /><div><strong>No assessment activity yet</strong><span>Choose a scenario to begin your first investigation.</span></div><Link href="/assessments" className="button button-secondary">Browse scenarios</Link></div> : <div className="recent-list">{data.recentAttempts.map((item) => <div className="recent-row" key={item.id}><span className="recent-icon"><ShieldCheck size={16} /></span><div className="recent-main"><strong>{item.title}</strong><small>{new Date(item.startedAt).toLocaleString()}</small></div><span className={`status-tag ${item.status}`}>{item.status === "completed" ? "Completed" : "In progress"}</span>{item.score !== null && <strong className="recent-score">{item.score}</strong>}{item.status !== "completed" && <Link href={`/attempts/${item.id}`} className="button button-secondary" style={{ minHeight: 30, padding: "0 10px", fontSize: 11 }}>Continue</Link>}<Link className="icon-link" href={item.status === "completed" ? `/results/${item.id}` : `/attempts/${item.id}`}><ArrowRight size={15} /></Link></div>)}</div>}
         </Panel>
         <div className="dashboard-foot-grid"><div className="foot-note"><Clock3 size={16} /><div><strong>Designed for deliberate judgement</strong><span>Each scenario rewards evidence-based reasoning, proportionate action and clear communication.</span></div></div><div className="foot-note"><ShieldCheck size={16} /><div><strong>Fictional, contained exercises</strong><span>No real systems, accounts or networks are accessed by these assessments.</span></div></div></div>
       </>}

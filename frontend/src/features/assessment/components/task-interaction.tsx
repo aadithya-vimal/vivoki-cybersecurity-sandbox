@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, CheckCircle2, Info } from "lucide-react";
 import type { AssessmentTask } from "@/features/assessment/types";
 
@@ -12,10 +12,17 @@ type Props = {
 
 export function TaskInteraction({ task, value, onChange }: Props) {
   const [draft, setDraft] = useState(typeof value === "string" ? value : "");
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     setDraft(typeof value === "string" ? value : "");
   }, [task.id, value]);
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [task.id]);
 
   return (
     <div className="task-interaction">
@@ -41,8 +48,25 @@ export function TaskInteraction({ task, value, onChange }: Props) {
       {task.type === "classification" && <ClassificationAnswer task={task} value={value} onChange={onChange} />}
       {task.type === "written" && (
         <div className="written-answer">
-          <textarea value={draft} onChange={(event) => setDraft(event.target.value)} onBlur={() => onChange(draft)} placeholder="Write your response. Reference evidence, state uncertainty and make the next steps clear…" rows={7} maxLength={6000} />
-          <div className="written-answer-foot"><span>Saved when you leave this field · Maximum 6,000 characters</span><span>{draft.length}/6000</span></div>
+          <textarea
+            value={draft}
+            onChange={(event) => {
+              const nextValue = event.target.value;
+              setDraft(nextValue);
+              if (debounceRef.current) clearTimeout(debounceRef.current);
+              debounceRef.current = setTimeout(() => {
+                onChange(nextValue);
+              }, 1500);
+            }}
+            onBlur={() => {
+              if (debounceRef.current) clearTimeout(debounceRef.current);
+              onChange(draft);
+            }}
+            placeholder="Write your response. Reference evidence, state uncertainty and make the next steps clear…"
+            rows={7}
+            maxLength={6000}
+          />
+          <div className="written-answer-foot"><span>Autosaves after typing · Maximum 6,000 characters</span><span>{draft.length}/6000</span></div>
         </div>
       )}
       <div className="answer-state"><CheckCircle2 size={14} /><span>{value === undefined || value === null || value === "" ? "No answer recorded yet" : "Your response is saved in this attempt"}</span></div>
