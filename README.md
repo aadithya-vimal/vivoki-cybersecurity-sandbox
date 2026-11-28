@@ -69,7 +69,7 @@ The four required workspaces are shared across every assessment:
 - **Stakeholder Inbox:** incoming messages and a written-response activity.
 - **Assessment Summary:** individual and weighted scores, result band, strengths, weaknesses, recommendations and task feedback.
 
-The task rail shows progress and lets a candidate revisit tasks before submitting. Answer changes are recorded as assessment actions; evidence and message views are also tracked. The backend prevents changes after submission and checks that the attempt belongs to the signed-in user.
+The task rail shows progress and lets a candidate revisit tasks before submitting. Answer changes are recorded as assessment actions (with 1500ms autosave debouncing on written responses); evidence views, message views, and session integrity events (tab switches, focus changes, clipboard actions) are also tracked. Before final submission, a confirmation modal warns if any tasks remain incomplete. Candidates can manage their profile, security preferences, and workspace settings at `/settings`. The backend prevents changes after submission and checks that the attempt belongs to the signed-in user.
 
 ## Competency model and scoring
 
@@ -274,6 +274,8 @@ Separating these files avoids two different schema migration systems competing o
 
 - `assessment_attempts`: owner, scenario, status, start/submission timestamps and persisted result JSON.
 - `assessment_actions`: append-only action history, including task answers, evidence views, message views and task/workspace navigation.
+- `audit_events`: session integrity telemetry (`tab_switch`, `window_blur`, `window_focus`, `clipboard_copy`, `clipboard_paste`) scoped per attempt.
+- `user_profiles`: candidate display preferences, organisation/role metadata, and workspace settings.
 - Answers are reconstructed from the latest `answer_saved` action for each task.
 - Every attempt is scoped to the authenticated Better Auth user ID.
 
@@ -292,9 +294,11 @@ FastAPI exposes OpenAPI at `/api-docs` inside the API service. The API is not pu
 | `/api/attempts` | POST | Start a new attempt |
 | `/api/attempts/{id}` | GET | Resume an owned attempt and load its state |
 | `/api/attempts/{id}/actions` | POST | Record validated answer or interaction event |
+| `/api/attempts/{id}/audit` | POST / GET | Record or list session integrity audit events for an attempt |
 | `/api/attempts/{id}/submit` | POST | Score and complete an attempt |
 | `/api/results/{id}` | GET | Read an owned completed result |
 | `/api/dashboard` | GET | User dashboard metrics and recent history |
+| `/api/users/profile` | GET / PATCH | Read or update signed-in user profile and preferences |
 | `/api/assets` | POST | Upload a supported evidence attachment (10 MB max) |
 
 The bridge adds two server-only headers: `X-Internal-Api-Key` and `X-Authenticated-User-Id`. FastAPI rejects direct requests without both. The backend port is `expose`d to the private Compose network, not published to the public host.
