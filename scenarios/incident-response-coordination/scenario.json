@@ -48,6 +48,42 @@
       "date": "2026-09-01",
       "source": "CISO & Legal / DPO",
       "description": "Mandatory P1/P2 severity SLAs (1h DPO, 72h ICO), containment priority order, evidence preservation rules, and joint CISO+HR suspension governance."
+    },
+    {
+      "id": "ev-forensic-timeline",
+      "title": "Consolidated Incident Timeline (UTC)",
+      "type": "Timeline",
+      "file": "incident-timeline.md",
+      "date": "2026-11-18",
+      "source": "DFIR Team",
+      "description": "Minute-by-minute reconstruction of privileged account access and external data transfer."
+    },
+    {
+      "id": "ev-db-audit",
+      "title": "Database Query & Export Audit Log",
+      "type": "DB audit log",
+      "file": "db-audit-export.md",
+      "date": "2026-11-18",
+      "source": "PostgreSQL Audit",
+      "description": "SQL queries executed by adm.kpatel outside normal maintenance windows."
+    },
+    {
+      "id": "ev-legal-escalation",
+      "title": "Regulatory Breach Notification Matrix",
+      "type": "Compliance guide",
+      "file": "breach-notification-matrix.md",
+      "date": "2026-10-15",
+      "source": "Legal & DPO",
+      "description": "Internal thresholds and 72-hour regulatory clock requirements for confirmed PII exposure."
+    },
+    {
+      "id": "ev-containment-options",
+      "title": "Containment Playbook Runbook (PB-IR-04)",
+      "type": "Runbook",
+      "file": "containment-playbook.md",
+      "date": "2026-10-01",
+      "source": "SOC Operations",
+      "description": "Approved containment actions preserving forensic evidence while halting exfiltration."
     }
   ],
   "messages": [
@@ -81,19 +117,37 @@
       "id": "finding-exfiltration",
       "label": "127,443 customer PII & financial records exfiltrated via SFTP",
       "detail": "At 01:53:19 UTC, r.hayes transferred an 89 MB CSV containing names, emails, phones, addresses, account numbers, sort codes and 12-month transaction history to external-ftp.datacorp-services.net.",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     },
     {
       "id": "finding-dlp-gap",
       "label": "DLP enforcement absent on CRM server & overnight SOC gap",
       "detail": "The bulk export block policy failed because no DLP agent is installed on the SAP-CRM server, and alerts routed to a SOC mailbox unmonitored from 00:00 to 06:00 UTC.",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     },
     {
       "id": "finding-after-hours",
       "label": "Unauthorised 01:47 UTC access with premeditated staging tools",
       "detail": "Hayes authenticated outside 09:00–17:30 standard hours with no scheduled maintenance, after installing WinSCP 6.1 and visiting datacorp-services.net three days earlier.",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     }
   ],
   "tasks": [
@@ -106,7 +160,11 @@
       "maxPoints": 15,
       "prompt": "Based on the authentication, DLP and forensic evidence, what is the most accurate characterisation of incident IR-2026-0231?",
       "guidance": "Assess attribution, working hours, tools used and data scope from the evidence without speculating beyond what is logged.",
-      "evidenceRefs": ["ev-auth", "ev-dlp", "ev-forensics"],
+      "evidenceRefs": [
+        "ev-auth",
+        "ev-dlp",
+        "ev-forensics"
+      ],
       "options": [
         {
           "id": "a",
@@ -137,7 +195,10 @@
       "maxPoints": 15,
       "prompt": "Which forensic and timeline items establish premeditation or advance planning prior to the 01:52 UTC exfiltration? Select all that apply.",
       "guidance": "Focus on artefacts created or actions taken before the exfiltration event itself, not reactive alerts triggered after transfer.",
-      "evidenceRefs": ["ev-forensics", "ev-dlp"],
+      "evidenceRefs": [
+        "ev-forensics",
+        "ev-dlp"
+      ],
       "options": [
         {
           "id": "a",
@@ -156,7 +217,11 @@
           "label": "DLP-2026-5109 alert generated at 2026-11-22T01:53:22Z after the SFTP transfer completed."
         }
       ],
-      "answerKey": ["a", "b", "c"],
+      "answerKey": [
+        "a",
+        "b",
+        "c"
+      ],
       "rationale": "Installing non-standard WinSCP 6.1 three days early, visiting the unapproved destination site three days prior, and connecting a USB drive the evening before all establish prior preparation. The DLP alert (d) was a reactive detection triggered after the transfer."
     },
     {
@@ -168,22 +233,44 @@
       "maxPoints": 20,
       "prompt": "Classify the severity of each finding from IR-2026-0231.",
       "guidance": "Apply the Northstar Incident Response Standard (P1 >10,000 individuals) and weigh both active data loss and enabling control gaps.",
-      "evidenceRefs": ["ev-dlp", "ev-auth", "ev-standard"],
+      "evidenceRefs": [
+        "ev-dlp",
+        "ev-auth",
+        "ev-standard"
+      ],
       "items": [
         {
           "id": "finding-exfiltration",
           "label": "127,443 customer PII & financial records exfiltrated via SFTP",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         },
         {
           "id": "finding-dlp-gap",
           "label": "DLP enforcement absent on CRM server & overnight SOC gap",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         },
         {
           "id": "finding-after-hours",
           "label": "Unauthorised 01:47 UTC access with premeditated staging tools",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         }
       ],
       "answerKey": {
@@ -202,7 +289,11 @@
       "maxPoints": 20,
       "prompt": "Which immediate actions should be coordinated now under the Northstar Incident Response Standard? Select all appropriate actions.",
       "guidance": "Follow the standard's containment priority order (prevent exfiltration, preserve evidence, scope, notify) and insider confrontation restrictions.",
-      "evidenceRefs": ["ev-standard", "ev-forensics", "ev-dlp"],
+      "evidenceRefs": [
+        "ev-standard",
+        "ev-forensics",
+        "ev-dlp"
+      ],
       "options": [
         {
           "id": "a",
@@ -225,7 +316,12 @@
           "label": "Confront and question Hayes at his desk immediately before Legal, HR and forensic imaging are complete."
         }
       ],
-      "answerKey": ["a", "b", "c", "d"],
+      "answerKey": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
       "rationale": "Per NIRS-2026-v3, containment must revoke access (preventing further exfiltration), preserve memory/disk images without powering off the workstation, and execute P1 DPO (1h) and ICO (72h) notification workflows. Confronting Hayes prematurely (e) violates Section 1/3 and risks evidence destruction or legal prejudice."
     },
     {
@@ -237,36 +333,86 @@
       "maxPoints": 30,
       "prompt": "Draft the initial P1 incident notification (4–6 sentences) to Sarah Chen (DPO) and Legal Counsel. Confirm the exact record count and exposed data types, state the P1 classification, list containment actions taken, identify the 72-hour ICO regulatory timeline, and note evidence preservation steps.",
       "guidance": "Provide precise facts from IR-2026-0231 (127,443 records, timestamp 01:53 UTC, financial + contact PII) and reference compliance with NIRS-2026-v3.",
-      "evidenceRefs": ["ev-auth", "ev-dlp", "ev-forensics", "ev-standard"],
+      "evidenceRefs": [
+        "ev-auth",
+        "ev-dlp",
+        "ev-forensics",
+        "ev-standard"
+      ],
       "criteria": [
         {
           "id": "scope-data",
           "label": "Confirms scope (127,443 customer records / 89 MB and personal + financial data types)",
-          "keywords": ["127,443", "127443", "127,000", "89 MB", "financial", "account", "sort code", "transaction", "PII", "customer"],
+          "keywords": [
+            "127,443",
+            "127443",
+            "127,000",
+            "89 MB",
+            "financial",
+            "account",
+            "sort code",
+            "transaction",
+            "PII",
+            "customer"
+          ],
           "points": 6
         },
         {
           "id": "p1-classification",
           "label": "States P1 data breach classification (and/or P2 insider threat track)",
-          "keywords": ["P1", "Priority 1", "Severity 1", "major", "breach", "insider"],
+          "keywords": [
+            "P1",
+            "Priority 1",
+            "Severity 1",
+            "major",
+            "breach",
+            "insider"
+          ],
           "points": 6
         },
         {
           "id": "containment-actions",
           "label": "Lists containment actions taken (access revocation, blocking external FTP/domain)",
-          "keywords": ["revoke", "revoked", "suspend", "block", "VPN", "CRM", "contain", "locked"],
+          "keywords": [
+            "revoke",
+            "revoked",
+            "suspend",
+            "block",
+            "VPN",
+            "CRM",
+            "contain",
+            "locked"
+          ],
           "points": 6
         },
         {
           "id": "regulatory-timeline",
           "label": "Identifies the 72-hour ICO notification timeline (and 01:53 UTC breach time)",
-          "keywords": ["72", "ICO", "GDPR", "Article 33", "01:53", "notification", "deadline"],
+          "keywords": [
+            "72",
+            "ICO",
+            "GDPR",
+            "Article 33",
+            "01:53",
+            "notification",
+            "deadline"
+          ],
           "points": 6
         },
         {
           "id": "evidence-preservation",
           "label": "Notes forensic evidence preservation steps (image/memory dump, do not power off, log retention, no premature confrontation)",
-          "keywords": ["preserve", "preservation", "forensic", "memory", "image", "logs", "2 years", "power off", "confront"],
+          "keywords": [
+            "preserve",
+            "preservation",
+            "forensic",
+            "memory",
+            "image",
+            "logs",
+            "2 years",
+            "power off",
+            "confront"
+          ],
           "points": 6
         }
       ],

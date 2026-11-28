@@ -48,6 +48,42 @@
       "date": "2026-11-22",
       "source": "Procurement",
       "description": "Third-party assurance status and gaps in contractual evidence."
+    },
+    {
+      "id": "ev-iam-export",
+      "title": "Q3 Customer-DB Entitlement Export (CSV)",
+      "type": "CSV export",
+      "file": "q3-entitlements.csv.md",
+      "date": "2026-11-19",
+      "source": "IAM Operations",
+      "description": "Raw export of privileged and service accounts with access to customer_records_prod without Q3 reviewer sign-off."
+    },
+    {
+      "id": "ev-retention-log",
+      "title": "Retention Job Scheduler Execution Log",
+      "type": "System log",
+      "file": "retention-job-log.md",
+      "date": "2026-11-20",
+      "source": "Database Operations",
+      "description": "Cron/scheduler log showing the automated customer-data purge job disabled since August 2026."
+    },
+    {
+      "id": "ev-committee-minutes",
+      "title": "Prior Risk Committee Minutes (Q2 2026)",
+      "type": "Governance record",
+      "file": "q2-committee-minutes.md",
+      "date": "2026-07-14",
+      "source": "Enterprise Risk Committee",
+      "description": "Minutes confirming RSK-2026-041 was escalated in Q2 with an instruction to assign an executive owner."
+    },
+    {
+      "id": "ev-dpa-excerpt",
+      "title": "Enterprise Client DPA Clause 9.4",
+      "type": "Contractual record",
+      "file": "client-dpa-excerpt.md",
+      "date": "2026-10-02",
+      "source": "Legal & Compliance",
+      "description": "Binding customer contractual obligation on data retention and sub-processor assurance."
     }
   ],
   "messages": [

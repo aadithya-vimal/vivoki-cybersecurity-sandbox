@@ -48,6 +48,42 @@
       "date": "2026-11-15",
       "source": "IAM Team & HR",
       "description": "CMDB query, IAM audit trail and HR offboarding review showing no CMDB entry, orphaned service account, and incomplete offboarding checklist for departed Analytics Lead Marcus Webb."
+    },
+    {
+      "id": "ev-s3-access-logs",
+      "title": "CloudTrail & S3 Server Access Log Sample",
+      "type": "JSON telemetry",
+      "file": "s3-access-logs.md",
+      "date": "2026-11-15",
+      "source": "Cloud SIEM",
+      "description": "Sampled S3 GetObject and ListBucket requests against northstar-analytics-exports-prod from external IPs."
+    },
+    {
+      "id": "ev-iam-policy",
+      "title": "Service Account IAM Policy (svc-analytics-pipeline)",
+      "type": "IAM JSON",
+      "file": "svc-iam-policy.md",
+      "date": "2026-11-15",
+      "source": "Cloud IAM",
+      "description": "Over-permissive IAM policy attached to the service account that created the undocumented bucket."
+    },
+    {
+      "id": "ev-ec2-sg",
+      "title": "EC2 Instance Security Group & Metadata",
+      "type": "Infrastructure dump",
+      "file": "ec2-sg-dump.md",
+      "date": "2026-11-15",
+      "source": "CloudMapper v2.3",
+      "description": "Network exposure details for undocumented instance i-0a4b2f9c8d1e3f7a."
+    },
+    {
+      "id": "ev-vendor-email",
+      "title": "Third-Party Analytics Vendor Onboarding Note",
+      "type": "Email excerpt",
+      "file": "vendor-onboarding-note.md",
+      "date": "2026-08-12",
+      "source": "Data Engineering",
+      "description": "Internal ticket showing how a contractor provisioned the pipeline outside CMDB change control."
     }
   ],
   "messages": [
@@ -81,19 +117,37 @@
       "id": "finding-owner",
       "label": "No CMDB entry and no assigned owner",
       "detail": "The S3 bucket and EC2 instance have no CMDB record. The former owner departed 76 days ago with no asset transfer completed. The current team lead was unaware the bucket existed.",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     },
     {
       "id": "finding-exposure",
       "label": "S3 bucket publicly readable — customer PII exposed",
       "detail": "Bucket ACL is AllUsers: READ. All Block Public Access settings are disabled. External tests confirmed unauthenticated HTTP 200 access to 14,847 customer records including financial data.",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     },
     {
       "id": "finding-logging",
       "label": "Access logging disabled — no audit trail",
       "detail": "S3 access logging is disabled. There is no record of which IP addresses may have downloaded customer data since the bucket was created on 2026-08-14.",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     }
   ],
   "tasks": [
@@ -106,7 +160,10 @@
       "maxPoints": 15,
       "prompt": "Based on the data classification findings, which statement most accurately describes the regulatory scope of the data exposed in the S3 bucket?",
       "guidance": "Consider all data types present in the bucket and the applicable regulations listed in the classification evidence.",
-      "evidenceRefs": ["ev-data", "ev-scan"],
+      "evidenceRefs": [
+        "ev-data",
+        "ev-scan"
+      ],
       "options": [
         {
           "id": "a",
@@ -137,7 +194,11 @@
       "maxPoints": 15,
       "prompt": "Which of the following missing safeguards are directly evidenced by the discovery and exposure scan? Select all that apply.",
       "guidance": "Only select items that are explicitly confirmed as missing or disabled by the evidence files. Do not select items that are present or not mentioned.",
-      "evidenceRefs": ["ev-discovery", "ev-scan", "ev-owner"],
+      "evidenceRefs": [
+        "ev-discovery",
+        "ev-scan",
+        "ev-owner"
+      ],
       "options": [
         {
           "id": "a",
@@ -160,7 +221,12 @@
           "label": "Encryption at rest is missing — data is stored in plaintext."
         }
       ],
-      "answerKey": ["a", "b", "c", "d"],
+      "answerKey": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
       "rationale": "Options a, b, c and d are all directly evidenced. Option e is incorrect — the exposure scan confirms AES-256 SSE-S3 encryption is enabled. The encryption gap is not the issue; the public ACL is."
     },
     {
@@ -172,22 +238,44 @@
       "maxPoints": 20,
       "prompt": "Classify the severity of each finding using the standard risk ratings.",
       "guidance": "Consider the data sensitivity, regulatory scope, breadth of exposure and business impact for each finding independently.",
-      "evidenceRefs": ["ev-data", "ev-scan", "ev-owner"],
+      "evidenceRefs": [
+        "ev-data",
+        "ev-scan",
+        "ev-owner"
+      ],
       "items": [
         {
           "id": "finding-owner",
           "label": "No CMDB entry and no assigned owner",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         },
         {
           "id": "finding-exposure",
           "label": "S3 bucket publicly readable — customer PII exposed",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         },
         {
           "id": "finding-logging",
           "label": "Access logging disabled — no audit trail",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         }
       ],
       "answerKey": {
@@ -206,7 +294,11 @@
       "maxPoints": 20,
       "prompt": "Which actions should be taken immediately to contain and document this exposure? Select all appropriate actions.",
       "guidance": "Prioritise actions that stop further exposure and establish accountability. Avoid irreversible actions without authorisation.",
-      "evidenceRefs": ["ev-scan", "ev-owner", "ev-discovery"],
+      "evidenceRefs": [
+        "ev-scan",
+        "ev-owner",
+        "ev-discovery"
+      ],
       "options": [
         {
           "id": "a",
@@ -229,7 +321,12 @@
           "label": "Delete all data in the bucket immediately without authorisation to prevent further exposure."
         }
       ],
-      "answerKey": ["a", "b", "c", "d"],
+      "answerKey": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
       "rationale": "Options a, b, c and d are all correct immediate actions: disable public access (stops active exposure), enable logging (future audit trail), assign owner (accountability), and register in risk register (governance). Option e is incorrect — deleting data without authorisation is a destructive action that could destroy evidence, breach data retention obligations and cause additional harm. Data deletion requires business and legal authorisation."
     },
     {
@@ -241,36 +338,80 @@
       "maxPoints": 30,
       "prompt": "James Okafor (CISO) has requested a one-paragraph incident brief for the exec team by 14:00. Write 3–6 sentences describing the confirmed exposure scope, risk classification, containment action taken, ownership assignment and regulatory risk.",
       "guidance": "Be factual and evidence-based. State what is confirmed, not what is assumed. Mention specific numbers where known. Avoid jargon.",
-      "evidenceRefs": ["ev-discovery", "ev-data", "ev-scan", "ev-owner"],
+      "evidenceRefs": [
+        "ev-discovery",
+        "ev-data",
+        "ev-scan",
+        "ev-owner"
+      ],
       "criteria": [
         {
           "id": "public-access",
           "label": "Mentions confirmed public access or public ACL enabling unauthenticated download",
-          "keywords": ["public", "ACL", "publicly accessible", "unauthenticated", "open", "exposed"],
+          "keywords": [
+            "public",
+            "ACL",
+            "publicly accessible",
+            "unauthenticated",
+            "open",
+            "exposed"
+          ],
           "points": 6
         },
         {
           "id": "data-classification",
           "label": "States data classification including PII and/or financial data with approximate record count",
-          "keywords": ["PII", "personal", "financial", "customer", "14,847", "records", "CONFIDENTIAL"],
+          "keywords": [
+            "PII",
+            "personal",
+            "financial",
+            "customer",
+            "14,847",
+            "records",
+            "CONFIDENTIAL"
+          ],
           "points": 6
         },
         {
           "id": "containment",
           "label": "States containment action taken (disabling public ACL or Block Public Access)",
-          "keywords": ["disabled", "blocked", "contained", "public access", "ACL", "restricted", "locked down"],
+          "keywords": [
+            "disabled",
+            "blocked",
+            "contained",
+            "public access",
+            "ACL",
+            "restricted",
+            "locked down"
+          ],
           "points": 6
         },
         {
           "id": "ownership",
           "label": "References ownership gap or assignment action",
-          "keywords": ["owner", "ownership", "unowned", "CMDB", "assigned", "Marcus Webb", "offboarding"],
+          "keywords": [
+            "owner",
+            "ownership",
+            "unowned",
+            "CMDB",
+            "assigned",
+            "Marcus Webb",
+            "offboarding"
+          ],
           "points": 6
         },
         {
           "id": "regulatory",
           "label": "Mentions regulatory risk (GDPR, PCI DSS or notification obligation)",
-          "keywords": ["GDPR", "PCI", "regulatory", "notification", "ICO", "Article 33", "breach notification"],
+          "keywords": [
+            "GDPR",
+            "PCI",
+            "regulatory",
+            "notification",
+            "ICO",
+            "Article 33",
+            "breach notification"
+          ],
           "points": 6
         }
       ],

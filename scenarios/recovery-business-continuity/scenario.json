@@ -48,6 +48,42 @@
       "date": "2026-11-23",
       "source": "Cloud Infrastructure & DR Team",
       "description": "Clean-room restore plan estimating 4h 30m restoration from SHA-256 verified clean backup with Azure Key Vault access, excluding contaminated incrementals."
+    },
+    {
+      "id": "ev-rpo-rto",
+      "title": "Business Service Tiering & RPO/RTO Targets",
+      "type": "BCP table",
+      "file": "rpo-rto-targets.md",
+      "date": "2026-10-10",
+      "source": "Business Continuity",
+      "description": "Recovery Point Objective (RPO) and Recovery Time Objective (RTO) for isolated services."
+    },
+    {
+      "id": "ev-malware-scan",
+      "title": "Immutable Backup Malware & Integrity Scan",
+      "type": "Scan report",
+      "file": "backup-malware-scan.md",
+      "date": "2026-11-19",
+      "source": "Backup & Storage Ops",
+      "description": "Pre-restore verification showing immutable snapshots free of ransomware IOCs."
+    },
+    {
+      "id": "ev-dependency-map",
+      "title": "Service Dependency & Sequence Map",
+      "type": "Architecture note",
+      "file": "dependency-sequence.md",
+      "date": "2026-11-19",
+      "source": "Platform Architecture",
+      "description": "Boot and restoration order required to prevent cascading service failures."
+    },
+    {
+      "id": "ev-comms-template",
+      "title": "Service Restoration Sign-Off Checklist",
+      "type": "Governance record",
+      "file": "restoration-signoff.md",
+      "date": "2026-11-19",
+      "source": "Incident Commander",
+      "description": "Required verification gates before lifting isolation and resuming customer traffic."
     }
   ],
   "messages": [
@@ -81,19 +117,37 @@
       "id": "finding-rpo-breach",
       "label": "~36-hour RPO data loss exceeding Tier 1 1-hour target",
       "detail": "The last confirmed clean full backup is from 2026-11-21T02:00Z, creating ~36 hours of data loss against a 1-hour Tier 1 RPO and triggering mandatory CFO approval (>4h threshold).",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     },
     {
       "id": "finding-contaminated-backup",
       "label": "Incremental backup 2026-11-22T01:00Z potentially contaminated",
       "detail": "The 01:00Z incremental contains files modified at 01:52–01:53Z coinciding with incident artifacts, and later incrementals overlap .locked ransomware activity.",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     },
     {
       "id": "finding-sla-breach",
       "label": "Tier 1 SLA penalty threshold breached (£12,000/hr outage)",
       "detail": "SAP CRM has been isolated since 2026-11-22T14:30Z, breaching the 4-hour RTO, exceeding the T+6h 99.5% SLA penalty threshold, and incurring £12,000/hr revenue loss.",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     }
   ],
   "tasks": [
@@ -106,7 +160,11 @@
       "maxPoints": 15,
       "prompt": "Which statement most accurately summarises SAP CRM recovery readiness based on the backup, BIA and restore plan evidence?",
       "guidance": "Check the age of the verified clean backup, Key Vault/SHA-256 verification status, RPO threshold and governance approval requirements.",
-      "evidenceRefs": ["ev-backup", "ev-bia", "ev-restore"],
+      "evidenceRefs": [
+        "ev-backup",
+        "ev-bia",
+        "ev-restore"
+      ],
       "options": [
         {
           "id": "a",
@@ -137,7 +195,12 @@
       "maxPoints": 15,
       "prompt": "Which evidenced factors complicate or gate the SAP CRM recovery decision? Select all that apply.",
       "guidance": "Identify genuine risks, unfinished forensic prerequisites and governance blockers — not controls that are working properly.",
-      "evidenceRefs": ["ev-backup", "ev-bia", "ev-checklist", "ev-restore"],
+      "evidenceRefs": [
+        "ev-backup",
+        "ev-bia",
+        "ev-checklist",
+        "ev-restore"
+      ],
       "options": [
         {
           "id": "a",
@@ -160,7 +223,12 @@
           "label": "Backups are encrypted with AES-256 using keys stored in Azure Key Vault."
         }
       ],
-      "answerKey": ["a", "b", "c", "d"],
+      "answerKey": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
       "rationale": "Options a, b, c and d are all active constraints and risks complicating recovery. Option e (AES-256 encryption with accessible Azure Key Vault keys) is a functioning security control, not a complication."
     },
     {
@@ -172,22 +240,44 @@
       "maxPoints": 20,
       "prompt": "Classify the severity of each recovery risk item.",
       "guidance": "Consider immediate operational/financial SLA breach impact versus bounded data-loss and backup exclusion risks.",
-      "evidenceRefs": ["ev-backup", "ev-bia", "ev-restore"],
+      "evidenceRefs": [
+        "ev-backup",
+        "ev-bia",
+        "ev-restore"
+      ],
       "items": [
         {
           "id": "finding-rpo-breach",
           "label": "~36-hour RPO data loss exceeding Tier 1 1-hour target",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         },
         {
           "id": "finding-contaminated-backup",
           "label": "Incremental backup 2026-11-22T01:00Z potentially contaminated",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         },
         {
           "id": "finding-sla-breach",
           "label": "Tier 1 SLA penalty threshold breached (£12,000/hr outage)",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         }
       ],
       "answerKey": {
@@ -206,7 +296,12 @@
       "maxPoints": 20,
       "prompt": "Select all steps required in the safe, authorised recovery sequence for SAP CRM.",
       "guidance": "Include every prerequisite across forensics, backup hygiene, executive governance, clean-room restoration and pre-cutover validation.",
-      "evidenceRefs": ["ev-checklist", "ev-restore", "ev-bia", "ev-backup"],
+      "evidenceRefs": [
+        "ev-checklist",
+        "ev-restore",
+        "ev-bia",
+        "ev-backup"
+      ],
       "options": [
         {
           "id": "a",
@@ -229,7 +324,13 @@
           "label": "Validate checksums, database integrity and security/EDR cleanliness before go-live cutover."
         }
       ],
-      "answerKey": ["a", "b", "c", "d", "e"],
+      "answerKey": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
       "rationale": "All five steps form the complete, defensible recovery sequence: preserve volatile forensic memory first, exclude contaminated incrementals, secure CFO sign-off for >4h data loss, restore onto a clean VM from the verified 2026-11-21T02:00Z backup, and validate integrity before returning to production."
     },
     {
@@ -241,36 +342,82 @@
       "maxPoints": 30,
       "prompt": "Write a concise recovery decision briefing (4–6 sentences) for Nadia Patel (CFO), Tom Bridges (Operations Manager) and James Okafor (CISO). State the data loss scope (~36 hours), explain the clean-backup rationale (excluding contaminated incrementals), request formal CFO authorisation, give the estimated restoration timeline (4h 30m), and address the SLA and financial impact.",
       "guidance": "Be transparent about trade-offs between data loss, security cleanliness and ongoing £12,000/hr outage costs so the CFO can sign off and Operations can plan.",
-      "evidenceRefs": ["ev-backup", "ev-bia", "ev-checklist", "ev-restore"],
+      "evidenceRefs": [
+        "ev-backup",
+        "ev-bia",
+        "ev-checklist",
+        "ev-restore"
+      ],
       "criteria": [
         {
           "id": "data-loss-scope",
           "label": "States exact data loss scope (~36 hours back to 2026-11-21T02:00Z)",
-          "keywords": ["36", "hours", "data loss", "RPO", "2026-11-21", "02:00"],
+          "keywords": [
+            "36",
+            "hours",
+            "data loss",
+            "RPO",
+            "2026-11-21",
+            "02:00"
+          ],
           "points": 6
         },
         {
           "id": "clean-backup-rationale",
           "label": "Explains clean backup rationale (SHA-256 verified, excluding contaminated incrementals/snapshot)",
-          "keywords": ["clean", "verified", "SHA-256", "exclude", "contaminated", "incremental", "ransomware", "malware"],
+          "keywords": [
+            "clean",
+            "verified",
+            "SHA-256",
+            "exclude",
+            "contaminated",
+            "incremental",
+            "ransomware",
+            "malware"
+          ],
           "points": 6
         },
         {
           "id": "cfo-authorisation",
           "label": "Explicitly requests CFO authorisation for >4-hour data loss",
-          "keywords": ["CFO", "authorisation", "authorization", "approve", "approval", "sign-off", "sign off"],
+          "keywords": [
+            "CFO",
+            "authorisation",
+            "authorization",
+            "approve",
+            "approval",
+            "sign-off",
+            "sign off"
+          ],
           "points": 6
         },
         {
           "id": "restoration-timeline",
           "label": "Gives the estimated restoration timeline (4 hours 30 minutes) and forensic prerequisite",
-          "keywords": ["4h 30m", "4.5", "4 hours 30", "timeline", "ETA", "restore time", "memory dump"],
+          "keywords": [
+            "4h 30m",
+            "4.5",
+            "4 hours 30",
+            "timeline",
+            "ETA",
+            "restore time",
+            "memory dump"
+          ],
           "points": 6
         },
         {
           "id": "sla-impact",
           "label": "Addresses Tier 1 SLA breach, 48h workaround limit and £12,000/hr financial impact",
-          "keywords": ["SLA", "12,000", "£12,000", "revenue", "financial", "penalty", "workaround", "48"],
+          "keywords": [
+            "SLA",
+            "12,000",
+            "£12,000",
+            "revenue",
+            "financial",
+            "penalty",
+            "workaround",
+            "48"
+          ],
           "points": 6
         }
       ],

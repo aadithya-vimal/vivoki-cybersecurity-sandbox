@@ -48,6 +48,42 @@
       "date": "2026-09-15",
       "source": "HR & Service Desk",
       "description": "Permanent role transfer notification for David Morrison and open IAM deprovisioning ticket breaching the 7-day SLA by 60+ days."
+    },
+    {
+      "id": "ev-iam-role-matrix",
+      "title": "Privileged Role Entitlement Matrix (CSV)",
+      "type": "CSV export",
+      "file": "role-entitlement-matrix.md",
+      "date": "2026-11-16",
+      "source": "Identity Governance",
+      "description": "Comparison of Finance Analyst standard entitlements vs current active roles on user m.chen."
+    },
+    {
+      "id": "ev-sso-policy",
+      "title": "Enterprise Authentication & MFA Policy (POL-IAM-07)",
+      "type": "Policy",
+      "file": "mfa-policy.md",
+      "date": "2026-09-01",
+      "source": "Security Architecture",
+      "description": "Mandatory phishing-resistant MFA and 14-day maximum duration for authentication exceptions."
+    },
+    {
+      "id": "ev-hr-transfer",
+      "title": "HR Workday Role Transfer Record",
+      "type": "HR record",
+      "file": "hr-transfer-record.md",
+      "date": "2026-10-01",
+      "source": "People Operations",
+      "description": "Official HR transfer record moving Marcus Chen from Platform Engineering to Finance on 2026-10-01."
+    },
+    {
+      "id": "ev-vpn-session",
+      "title": "Privileged Session & Token Audit Log",
+      "type": "Auth log",
+      "file": "privileged-session-log.md",
+      "date": "2026-11-16",
+      "source": "Okta & AWS IAM",
+      "description": "Recent admin actions executed under m.chen without an MFA challenge."
     }
   ],
   "messages": [
@@ -81,19 +117,37 @@
       "id": "finding-morrison-access",
       "label": "Retained sysadmin & DBA privileges used from foreign IP",
       "detail": "David Morrison moved to Business Analyst on 2026-09-15 but retained sg-sysadmin-prod, sg-db-admin-prod and sg-network-ops; used at 02:14 UTC from a Romanian residential IP to query 50,000 customer records.",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     },
     {
       "id": "finding-walker-mfa",
       "label": "Expired contractor MFA exception still active",
       "detail": "Tracy Walker's 30-day MFA waiver (SRV-20214) expired on 2026-10-01, yet Walker still authenticates to VPN without MFA and accessed HR salary bands beyond contractor scope.",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     },
     {
       "id": "finding-offboarding-sla",
       "label": "IAM role-change SLA breached by 60+ days",
       "detail": "Ticket SRV-20198 (7-day SLA) and the Q3 access review finding (open 47+ days) were never actioned because internal movers lack automated revocation and escalation.",
-      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
     }
   ],
   "tasks": [
@@ -106,7 +160,11 @@
       "maxPoints": 15,
       "prompt": "Which statement best describes the underlying access control failure regarding David Morrison's account?",
       "guidance": "Compare the HR role change notification and access review against current group memberships.",
-      "evidenceRefs": ["ev-review", "ev-role", "ev-auth"],
+      "evidenceRefs": [
+        "ev-review",
+        "ev-role",
+        "ev-auth"
+      ],
       "options": [
         {
           "id": "a",
@@ -137,7 +195,10 @@
       "maxPoints": 15,
       "prompt": "Which log and review items constitute direct evidence of excessive privileges or suspicious privileged use by d.morrison? Select all that apply.",
       "guidance": "Separate anomalous/unauthorised activity and residual entitlements from routine business-hours authentication.",
-      "evidenceRefs": ["ev-auth", "ev-review"],
+      "evidenceRefs": [
+        "ev-auth",
+        "ev-review"
+      ],
       "options": [
         {
           "id": "a",
@@ -156,7 +217,11 @@
           "label": "09:00:00 UTC Office365 corporate authentication from London HQ office IP 10.0.0.42 with MFA."
         }
       ],
-      "answerKey": ["a", "b", "c"],
+      "answerKey": [
+        "a",
+        "b",
+        "c"
+      ],
       "rationale": "The 02:14 UTC SSH logins from a foreign residential IP (with an impossible/anomalous travel gap before the 09:00 UTC London office login), the 50,000-row customer_records query, and the retained production admin groups all demonstrate excessive access and suspected compromise. The 09:00 UTC Office365 login from the HQ office is normal activity."
     },
     {
@@ -168,22 +233,45 @@
       "maxPoints": 20,
       "prompt": "Classify the severity of each identity and access control finding.",
       "guidance": "Weigh active exploitation indicators, exposure of sensitive HR/customer data, and systemic process breakdowns.",
-      "evidenceRefs": ["ev-review", "ev-auth", "ev-mfa", "ev-role"],
+      "evidenceRefs": [
+        "ev-review",
+        "ev-auth",
+        "ev-mfa",
+        "ev-role"
+      ],
       "items": [
         {
           "id": "finding-morrison-access",
           "label": "Retained sysadmin & DBA privileges used from foreign IP",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         },
         {
           "id": "finding-walker-mfa",
           "label": "Expired contractor MFA exception still active",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         },
         {
           "id": "finding-offboarding-sla",
           "label": "IAM role-change SLA breached by 60+ days",
-          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
         }
       ],
       "answerKey": {
@@ -202,7 +290,12 @@
       "maxPoints": 20,
       "prompt": "Which immediate containment and remediation actions should be taken right now? Select all appropriate actions.",
       "guidance": "Contain active exposure, escalate suspected compromise to Incident Response, and close the systemic IAM gap without jumping to unverified punitive account deletion.",
-      "evidenceRefs": ["ev-auth", "ev-mfa", "ev-role", "ev-review"],
+      "evidenceRefs": [
+        "ev-auth",
+        "ev-mfa",
+        "ev-role",
+        "ev-review"
+      ],
       "options": [
         {
           "id": "a",
@@ -225,7 +318,12 @@
           "label": "Permanently delete Morrison's entire corporate account immediately before confirming whether credentials were stolen or legitimately used."
         }
       ],
-      "answerKey": ["a", "b", "c", "d"],
+      "answerKey": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
       "rationale": "Revoking excessive groups, enforcing MFA on Walker's account, escalating the anomalous 02:14 UTC foreign login/DB query to IR, and auditing recent role-change tickets contain immediate risk and address root cause. Permanently deleting Morrison's corporate account without IR investigation risks destroying forensic session state and disrupting business before compromise is confirmed."
     },
     {
@@ -237,36 +335,85 @@
       "maxPoints": 30,
       "prompt": "Write a concise briefing (4–6 sentences) to Liam Brook (IT Manager) and James Okafor (CISO) summarising the two access control failures, their severity, immediate containment actions, the HR/IAM SLA breach, and recommended IAM process improvements.",
       "guidance": "Address both Morrison's retained privileges / suspicious 02:14 UTC access and Walker's expired MFA exception, note the SRV-20198 SLA breach, and propose concrete process fixes.",
-      "evidenceRefs": ["ev-review", "ev-auth", "ev-mfa", "ev-role"],
+      "evidenceRefs": [
+        "ev-review",
+        "ev-auth",
+        "ev-mfa",
+        "ev-role"
+      ],
       "criteria": [
         {
           "id": "morrison-violation",
           "label": "Identifies Morrison's least-privilege violation and suspicious foreign-IP DB access",
-          "keywords": ["Morrison", "least privilege", "least-privilege", "sysadmin", "DBA", "Romania", "02:14", "customer_records", "role change"],
+          "keywords": [
+            "Morrison",
+            "least privilege",
+            "least-privilege",
+            "sysadmin",
+            "DBA",
+            "Romania",
+            "02:14",
+            "customer_records",
+            "role change"
+          ],
           "points": 6
         },
         {
           "id": "walker-mfa",
           "label": "Identifies Tracy Walker's expired MFA exception and bypass",
-          "keywords": ["Walker", "MFA", "SRV-20214", "expired", "exception", "bypass", "contractor"],
+          "keywords": [
+            "Walker",
+            "MFA",
+            "SRV-20214",
+            "expired",
+            "exception",
+            "bypass",
+            "contractor"
+          ],
           "points": 6
         },
         {
           "id": "containment",
           "label": "States immediate containment actions (revoke groups, enforce MFA, escalate to IR)",
-          "keywords": ["revoke", "enforce", "escalate", "Incident Response", "IR", "contain", "rotate"],
+          "keywords": [
+            "revoke",
+            "enforce",
+            "escalate",
+            "Incident Response",
+            "IR",
+            "contain",
+            "rotate"
+          ],
           "points": 6
         },
         {
           "id": "sla-breach",
           "label": "Mentions the SRV-20198 SLA breach (60+ days) and overdue access review",
-          "keywords": ["SLA", "SRV-20198", "breach", "60", "47", "overdue", "7-day"],
+          "keywords": [
+            "SLA",
+            "SRV-20198",
+            "breach",
+            "60",
+            "47",
+            "overdue",
+            "7-day"
+          ],
           "points": 6
         },
         {
           "id": "process-improvement",
           "label": "Recommends IAM review / mover automation / exception expiry process improvements",
-          "keywords": ["automate", "automation", "process", "mover", "workflow", "expiry", "review", "HR", "webhook"],
+          "keywords": [
+            "automate",
+            "automation",
+            "process",
+            "mover",
+            "workflow",
+            "expiry",
+            "review",
+            "HR",
+            "webhook"
+          ],
           "points": 6
         }
       ],
