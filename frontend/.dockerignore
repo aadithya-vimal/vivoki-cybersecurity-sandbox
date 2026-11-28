@@ -4,3 +4,8 @@ node_modules
 .env.*
 !.env.example
 *.tsbuildinfo
+data
+*.sqlite
+*.db
+README.md
+src/**/README.md

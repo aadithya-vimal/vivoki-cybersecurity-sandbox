@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Award, CheckCircle2, Compass, ShieldCheck, Sparkles, TriangleAlert } from "lucide-react";
@@ -10,8 +11,12 @@ import { Brand } from "@/components/ui/brand";
 import { Panel } from "@/components/ui/panel";
 import { SignalLoader } from "@/components/ui/signal-loader";
 import { BadgeCard, type BadgeItem } from "@/components/ui/badge-card";
-import { WellRoundednessRadar } from "@/components/visuals/well-roundedness-radar";
 import { WorkspaceTransition } from "@/components/ui/workspace-transition";
+
+const WellRoundednessRadar = dynamic(
+  () => import("@/components/visuals/well-roundedness-radar").then((m) => m.WellRoundednessRadar),
+  { ssr: false, loading: () => <div style={{ height: 265 }} /> },
+);
 
 type BaselineQuestion = {
   id: string;

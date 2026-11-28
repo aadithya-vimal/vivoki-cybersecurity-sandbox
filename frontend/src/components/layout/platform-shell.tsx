@@ -31,8 +31,9 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
     if (!isPending && !session) router.replace("/login");
   }, [isPending, session, router]);
 
+  const userId = session?.user?.id;
   useEffect(() => {
-    if (!session) return;
+    if (!userId) return;
     const loadProfile = () => {
       apiFetch<{ displayName: string | null; avatarUrl?: string }>("users/profile")
         .then((p) => setProfileOverride({ displayName: p.displayName, avatarUrl: p.avatarUrl || "" }))
@@ -41,7 +42,7 @@ export function PlatformShell({ children }: { children: React.ReactNode }) {
     loadProfile();
     window.addEventListener("vivoki-profile-updated", loadProfile);
     return () => window.removeEventListener("vivoki-profile-updated", loadProfile);
-  }, [session]);
+  }, [userId]);
 
   if (isPending || !session) return <div className="full-screen-loader"><SignalLoader label="Opening secure workspace" /></div>;
 

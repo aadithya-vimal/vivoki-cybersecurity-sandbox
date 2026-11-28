@@ -12,3 +12,8 @@
 **/backups
 **/*.sqlite
 **/*.db
+backend/tests
+docs
+assets
+README.md
+infrastructure

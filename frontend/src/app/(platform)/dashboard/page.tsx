@@ -3,15 +3,28 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Award, BadgeCheck, BookOpen, CheckCircle2, CirclePlay, Clock3, Compass, RotateCcw, ShieldCheck, Target, TriangleAlert } from "lucide-react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { apiFetch } from "@/lib/api";
 import { Panel } from "@/components/ui/panel";
-import { ScoreTrend, type ScoreTrendPoint } from "@/components/visuals/score-trend";
-import { WellRoundednessRadar, type WellRoundednessPoint } from "@/components/visuals/well-roundedness-radar";
-import { OperationsMap } from "@/components/visuals/operations-map";
+import type { ScoreTrendPoint } from "@/components/visuals/score-trend";
+import type { WellRoundednessPoint } from "@/components/visuals/well-roundedness-radar";
 import { SignalLoader } from "@/components/ui/signal-loader";
 import { CoreWorkspacesSection } from "@/components/ui/core-workspaces";
+
+const ScoreTrend = dynamic(
+  () => import("@/components/visuals/score-trend").then((m) => m.ScoreTrend),
+  { ssr: false, loading: () => <div className="chart-wrap" /> },
+);
+const WellRoundednessRadar = dynamic(
+  () => import("@/components/visuals/well-roundedness-radar").then((m) => m.WellRoundednessRadar),
+  { ssr: false, loading: () => <div style={{ height: 265 }} /> },
+);
+const OperationsMap = dynamic(
+  () => import("@/components/visuals/operations-map").then((m) => m.OperationsMap),
+  { ssr: false, loading: () => <div className="operations-map" /> },
+);
 
 type DashboardData = {
   totalAssessments: number;

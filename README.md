@@ -22,6 +22,7 @@ A modular, full-stack assessment environment for practical cybersecurity and com
 - [Assets and branding](#assets-and-branding)
 - [Testing and quality checks](#testing-and-quality-checks)
 - [Operations and deployment](#operations-and-deployment)
+- [Low-memory AWS deployment guide](docs/operations/aws-low-memory-deployment.md)
 - [Optional PostgreSQL and Supabase](#optional-postgresql-and-supabase)
 - [Optional Vercel preview](#optional-vercel-preview)
 - [Security notes and production checklist](#security-notes-and-production-checklist)
