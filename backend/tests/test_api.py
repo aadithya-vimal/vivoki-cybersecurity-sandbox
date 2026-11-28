@@ -171,3 +171,35 @@ def test_enterprise_profile_export_and_deletion():
     assert after.status_code == 200
     assert after.json()["profile"] is None
     assert after.json()["attempts"] == []
+
+
+def test_baseline_diagnostic_and_badges():
+    diag_headers = {**HEADERS, "X-Authenticated-User-Id": "baseline-user"}
+    initial_badges = client.get("/api/badges", headers=diag_headers)
+    assert initial_badges.status_code == 200
+    b_data = initial_badges.json()
+    assert b_data["totalCount"] == 12
+    earned_ids = {b["id"] for b in b_data["badges"] if b["earned"]}
+    assert "cybersecurity-pioneer" in earned_ids
+
+    q_resp = client.get("/api/users/baseline", headers=diag_headers)
+    assert q_resp.status_code == 200
+    questions = q_resp.json()["questions"]
+    assert len(questions) == 18
+    assert "correctIndex" not in questions[0]
+
+    from app.modules.baseline.service import BASELINE_QUESTIONS
+    perfect_answers = {q["id"]: q["correctIndex"] for q in BASELINE_QUESTIONS}
+    submitted = client.post("/api/users/baseline", headers=diag_headers, json={"answers": perfect_answers})
+    assert submitted.status_code == 200
+    res = submitted.json()["result"]
+    assert res["overallScore"] == 100.0
+    assert set(res["domains"].keys()) == {"GOVERN", "IDENTIFY", "PROTECT", "DETECT", "RESPOND", "RECOVER"}
+
+    after_badges = client.get("/api/badges", headers=diag_headers).json()
+    after_ids = {b["id"] for b in after_badges["badges"] if b["earned"]}
+    assert {"cybersecurity-pioneer", "baseline-calibrated", "evidence-specialist", "risk-strategist", "executive-communicator"}.issubset(after_ids)
+
+    dash = client.get("/api/dashboard", headers=diag_headers).json()
+    assert len(dash["wellRoundedness"]) == 6
+    assert dash["earnedBadgesCount"] >= 5

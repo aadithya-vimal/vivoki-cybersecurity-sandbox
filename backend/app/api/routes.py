@@ -150,32 +150,110 @@ def get_result(attempt_id: str, user_id: str = Depends(current_user_id), db: Ses
 
 @router.get("/dashboard")
 def dashboard(user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
+    from app.modules.badges.service import compute_user_badges
+    from app.modules.baseline.service import get_saved_baseline
+
     attempts = db.scalars(select(AssessmentAttempt).where(AssessmentAttempt.user_id == user_id)).all()
     completed = [attempt for attempt in attempts if attempt.status == "completed" and attempt.result_json]
     completed_sorted = sorted(completed, key=lambda item: item.submitted_at or item.started_at)
     scores = [json.loads(attempt.result_json)["overallScore"] for attempt in completed_sorted]
     recent = sorted(attempts, key=lambda item: item.started_at, reverse=True)[:5]
+
     performance_trend = []
+    domain_assessment_scores: dict[str, list[float]] = {}
+    skill_assessment_scores: dict[str, list[float]] = {"evidence": [], "risk": [], "communication": []}
+
     for idx, attempt in enumerate(completed_sorted, start=1):
         scenario = get_scenario(attempt.scenario_slug)
         result_data = json.loads(attempt.result_json)
         skills = result_data.get("skills", {})
+        overall = result_data.get("overallScore", 0)
+        fn = scenario["function"]
+        domain_assessment_scores.setdefault(fn, []).append(overall)
+        for sk in ("evidence", "risk", "communication"):
+            if sk in skills:
+                skill_assessment_scores[sk].append(skills[sk].get("percentage", 0))
         performance_trend.append(
             {
                 "attemptId": attempt.id,
-                "label": f"#{idx} {scenario['function']}",
+                "label": f"#{idx} {fn}",
                 "title": scenario["title"],
-                "function": scenario["function"],
-                "score": result_data.get("overallScore", 0),
+                "function": fn,
+                "score": overall,
                 "evidence": skills.get("evidence", {}).get("percentage", 0),
                 "risk": skills.get("risk", {}).get("percentage", 0),
                 "communication": skills.get("communication", {}).get("percentage", 0),
                 "submittedAt": (attempt.submitted_at or attempt.started_at).isoformat(),
             }
         )
+
+    baseline = get_saved_baseline(db, user_id)
+    baseline_domains = (baseline or {}).get("domains", {})
+    well_roundedness = []
+    for dom in ("GOVERN", "IDENTIFY", "PROTECT", "DETECT", "RESPOND", "RECOVER"):
+        b_val = float(baseline_domains.get(dom, 0.0))
+        a_list = domain_assessment_scores.get(dom, [])
+        a_val = round(sum(a_list) / len(a_list), 1) if a_list else None
+        current_val = a_val if a_val is not None else b_val
+        well_roundedness.append(
+            {
+                "domain": dom,
+                "baseline": b_val,
+                "assessment": a_val,
+                "current": current_val,
+            }
+        )
+
+    baseline_skills = (baseline or {}).get("skills", {})
+    competency_radar = []
+    skill_names = {
+        "evidence": "Evidence Analysis",
+        "risk": "Risk Triage",
+        "communication": "Communication",
+    }
+    combined_skill_scores: dict[str, float] = {}
+    for sk in ("evidence", "risk", "communication"):
+        b_pct = float(baseline_skills.get(sk, {}).get("percentage", 0.0))
+        a_list = skill_assessment_scores[sk]
+        a_pct = round(sum(a_list) / len(a_list), 1) if a_list else None
+        curr = a_pct if a_pct is not None else b_pct
+        combined_skill_scores[sk] = curr
+        competency_radar.append(
+            {
+                "skill": skill_names[sk],
+                "baseline": b_pct,
+                "current": curr,
+            }
+        )
+
+    strengths: list[str] = []
+    weaknesses: list[str] = []
+    if baseline or completed:
+        sorted_domains = sorted(well_roundedness, key=lambda d: d["current"], reverse=True)
+        for item in sorted_domains:
+            if item["current"] >= 75:
+                strengths.append(f"{item['domain']} ({item['current']}%)")
+            elif item["current"] < 65:
+                weaknesses.append(f"{item['domain']} ({item['current']}%)")
+        if not strengths and sorted_domains:
+            strengths.append(f"Top domain: {sorted_domains[0]['domain']} ({sorted_domains[0]['current']}%)")
+        if not weaknesses and sorted_domains and sorted_domains[-1]["current"] < 85:
+            weaknesses.append(f"Growth area: {sorted_domains[-1]['domain']} ({sorted_domains[-1]['current']}%)")
+
+    badge_summary = compute_user_badges(db, user_id)
+
     return {
-        "totalAssessments": len(list_scenarios()), "started": len(attempts), "completed": len(completed),
+        "totalAssessments": len(list_scenarios()),
+        "started": len(attempts),
+        "completed": len(completed),
         "averageScore": round(sum(scores) / len(scores), 1) if scores else None,
+        "baseline": baseline,
+        "wellRoundedness": well_roundedness,
+        "competencyRadar": competency_radar,
+        "strengths": strengths,
+        "weaknesses": weaknesses,
+        "earnedBadgesCount": badge_summary["earnedCount"],
+        "totalBadgesCount": badge_summary["totalCount"],
         "performanceTrend": performance_trend,
         "recentAttempts": [
             {"id": attempt.id, "title": get_scenario(attempt.scenario_slug)["title"],
@@ -277,3 +355,39 @@ def export_my_data(user_id: str = Depends(current_user_id), db: Session = Depend
 def delete_my_data(user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
     from app.modules.users.service import delete_user_data
     return delete_user_data(db, user_id)
+
+
+# --- Foundational baseline diagnostic & badges ---
+
+class SubmitBaseline(BaseModel):
+    answers: dict[str, int] = Field(default_factory=dict)
+
+
+@router.get("/users/baseline")
+def get_baseline(user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
+    from app.modules.baseline.service import get_public_baseline_questions, get_saved_baseline
+    return {
+        "questions": get_public_baseline_questions(),
+        "result": get_saved_baseline(db, user_id),
+    }
+
+
+@router.post("/users/baseline")
+def submit_baseline(
+    body: SubmitBaseline, user_id: str = Depends(current_user_id), db: Session = Depends(get_db)
+):
+    from app.modules.badges.service import compute_user_badges
+    from app.modules.baseline.service import score_and_save_baseline
+
+    result = score_and_save_baseline(db, user_id, body.answers)
+    badges = compute_user_badges(db, user_id)
+    return {
+        "result": result,
+        "earnedBadges": [b for b in badges["badges"] if b["earned"]],
+    }
+
+
+@router.get("/badges")
+def list_badges(user_id: str = Depends(current_user_id), db: Session = Depends(get_db)):
+    from app.modules.badges.service import compute_user_badges
+    return compute_user_badges(db, user_id)
