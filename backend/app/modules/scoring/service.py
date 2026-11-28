@@ -122,6 +122,7 @@ def evaluate_assessment(scenario: dict[str, Any], answers: dict[str, Any], actio
         "overallScore": overall, "performanceBand": band, "skills": skill_results,
         "taskResults": task_results, "strengths": strengths, "weaknesses": weaknesses,
         "recommendations": recommendations,
+        "incompleteTaskIds": [t["taskId"] for t in task_results if t["earned"] == 0 and answers.get(t["taskId"]) is None],
         "methodology": "Deterministic rubric: exact-match choice scoring, F1 partial credit for multi-select, per-item classification credit, and transparent keyword-criterion credit for written responses. Written responses are flagged for human review.",
         "activity": {"trackedActions": actions_count, "answersSubmitted": len(answers)},
     }
