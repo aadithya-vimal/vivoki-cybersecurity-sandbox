@@ -5,354 +5,272 @@
   "function": "PROTECT",
   "level": "Intermediate",
   "minutes": 35,
-  "summary": "A privileged account retains access after a role change, while an authentication exception bypasses a required second factor.",
-  "briefing": "At Alder Financial Operations, a fictional services firm, an access review has surfaced a privileged account that was not updated after a role change. A separate service account uses an authentication exception that may be broader than intended. Validate the access evidence, assess the control weakness and recommend proportionate remediation.",
+  "summary": "A privileged account retains production sysadmin and database access 60+ days after an internal role change and logs in from a foreign IP at 02:14 UTC, while a contractor's expired MFA exception continues to bypass second-factor controls.",
+  "briefing": "You are a security analyst supporting IAM and Security Operations at Northstar Services. An overdue Q3 access review and authentication telemetry have surfaced two identity control failures: David Morrison moved from Senior Systems Administrator to Business Analyst in September, yet still holds production admin access that was just used from a Romanian IP at 02:14 UTC to query 50,000 customer records. Separately, contractor Tracy Walker continues to connect to the corporate VPN without MFA under an expired exception. Correlate the access and log evidence, classify the risks, select containment actions and brief leadership.",
   "objectives": [
-    "Validate identity lifecycle and authentication evidence.",
-    "Assess privilege, authentication and segregation-of-duties risks.",
-    "Recommend access remediation and accountable communication."
+    "Establish where least-privilege and MFA controls failed using access review and authentication logs.",
+    "Distinguish routine activity from suspicious privileged access and expired exceptions.",
+    "Prioritise immediate containment and process improvements across IAM, IT and HR."
   ],
   "evidence": [
     {
-      "id": "ev-iam",
-      "title": "Identity Access Review Export",
+      "id": "ev-review",
+      "title": "Quarterly Privileged & User Access Review (Q3 2026)",
       "type": "Access review",
       "file": "access-review.md",
-      "date": "2026-11-26",
-      "source": "Identity Governance",
-      "description": "User roles, privileged groups and review status."
+      "date": "2026-10-01",
+      "source": "IAM Team",
+      "description": "Q3 attestation results showing David Morrison's unremediated sysadmin groups and Tracy Walker's expired MFA exception."
+    },
+    {
+      "id": "ev-auth",
+      "title": "Authentication & Access Log Extract",
+      "type": "Auth telemetry",
+      "file": "auth-events.md",
+      "date": "2026-11-20",
+      "source": "SOC / IAM Monitoring",
+      "description": "24-hour log extract capturing Morrison's 02:14 UTC Romanian SSH/DB query, office login, and Walker's MFA-bypassed VPN and HR file access."
     },
     {
       "id": "ev-mfa",
-      "title": "Authentication Policy and Exception",
-      "type": "Policy exception",
+      "title": "MFA Exception Register — SRV-20214",
+      "type": "Exception record",
       "file": "mfa-exception.md",
-      "date": "2026-10-14",
-      "source": "Identity Security",
-      "description": "MFA requirement and approved service-account exception."
+      "date": "2026-09-01",
+      "source": "IT Service Desk",
+      "description": "Expired 30-day MFA waiver for contractor Tracy Walker and scope comparison against actual file server access."
     },
     {
-      "id": "ev-hr",
-      "title": "HR Role Change Notification",
-      "type": "HR event",
+      "id": "ev-role",
+      "title": "HR Role Change Notification & Ticket SRV-20198",
+      "type": "HR / Change record",
       "file": "role-change.md",
-      "date": "2026-11-19",
-      "source": "People Operations",
-      "description": "Role transfer and effective date."
-    },
-    {
-      "id": "ev-login",
-      "title": "Authentication Event Sample",
-      "type": "Authentication log",
-      "file": "auth-events.md",
-      "date": "2026-11-26",
-      "source": "Identity Provider",
-      "description": "Sign-in events, factor use and session metadata."
+      "date": "2026-09-15",
+      "source": "HR & Service Desk",
+      "description": "Permanent role transfer notification for David Morrison and open IAM deprovisioning ticket breaching the 7-day SLA by 60+ days."
     }
   ],
   "messages": [
     {
-      "id": "msg-iam",
-      "from": "Tara Bose · IAM Operations",
-      "role": "Technical stakeholder",
-      "time": "08:52",
-      "subject": "Access review exception",
-      "body": "The access export shows a user retained a production administrator group after a role transfer. Please advise whether we should remove it immediately or wait for the manager review."
+      "id": "msg-it",
+      "from": "Liam Brook · IT Manager",
+      "role": "IT stakeholder",
+      "time": "09:15",
+      "subject": "Severity assessment on IAM findings",
+      "body": "The IAM team flagged a couple of access issues. Can you give me a quick view of the severity before I escalate to the CISO? I want to know if Morrison's login last night is a concern."
     },
     {
-      "id": "msg-app",
-      "from": "Victor Lane · Application Owner",
-      "role": "Business stakeholder",
-      "time": "09:03",
-      "subject": "Service account dependency",
-      "body": "The integration account has an approved MFA exception. We need to understand whether the exception is narrowly scoped and how to maintain service availability."
+      "id": "msg-ciso",
+      "from": "James Okafor · CISO",
+      "role": "Executive stakeholder",
+      "time": "09:32",
+      "subject": "02:14 UTC Romanian SSH alert on d.morrison",
+      "body": "I've seen the alert about the 2am login from Romania. Is Morrison's account compromised, or did he retain access he shouldn't have? What do we do right now?"
     },
     {
-      "id": "msg-audit",
-      "from": "Priya Nair · Internal Audit",
-      "role": "Assurance stakeholder",
-      "time": "09:18",
-      "subject": "Evidence needed for closure",
-      "body": "Please document the access owner, approval basis, compensating controls and evidence required to close this observation."
+      "id": "msg-hr",
+      "from": "Sandra Voss · HR Director",
+      "role": "Governance stakeholder",
+      "time": "09:48",
+      "subject": "Role-change access revocation gap",
+      "body": "I need to confirm: is there a gap in our offboarding and mover process for access revocation? HR raised ticket SRV-20198 on 15 September, and this seems like a process failure."
     }
   ],
   "findingItems": [
     {
-      "id": "finding-privilege",
-      "label": "Former role retains production administrator access",
-      "detail": "HR confirms a role change effective seven days ago; IAM export shows the old privileged group remains.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
+      "id": "finding-morrison-access",
+      "label": "Retained sysadmin & DBA privileges used from foreign IP",
+      "detail": "David Morrison moved to Business Analyst on 2026-09-15 but retained sg-sysadmin-prod, sg-db-admin-prod and sg-network-ops; used at 02:14 UTC from a Romanian residential IP to query 50,000 customer records.",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
     },
     {
-      "id": "finding-mfa",
-      "label": "Service account MFA exception has broad scope",
-      "detail": "Exception approval exists, but the scope includes interactive sign-in and lacks a recent review.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
+      "id": "finding-walker-mfa",
+      "label": "Expired contractor MFA exception still active",
+      "detail": "Tracy Walker's 30-day MFA waiver (SRV-20214) expired on 2026-10-01, yet Walker still authenticates to VPN without MFA and accessed HR salary bands beyond contractor scope.",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
     },
     {
-      "id": "finding-session",
-      "label": "Authentication sample includes unfamiliar location",
-      "detail": "One sign-in is from a new region, but the event is not correlated with device or user confirmation.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
+      "id": "finding-offboarding-sla",
+      "label": "IAM role-change SLA breached by 60+ days",
+      "detail": "Ticket SRV-20198 (7-day SLA) and the Q3 access review finding (open 47+ days) were never actioned because internal movers lack automated revocation and escalation.",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
     }
   ],
   "tasks": [
     {
-      "id": "iam-evidence-1",
-      "title": "Validate the access lifecycle gap",
+      "id": "isc-evidence-1",
+      "title": "Identify the access control failure",
       "workspace": "evidence",
       "type": "single_choice",
       "skill": "evidence",
       "maxPoints": 15,
-      "prompt": "What is the strongest evidence that the privileged access is inappropriate?",
-      "guidance": "Correlate the authoritative role-change event with the current access state.",
-      "evidenceRefs": [
-        "ev-iam",
-        "ev-hr"
-      ],
+      "prompt": "Which statement best describes the underlying access control failure regarding David Morrison's account?",
+      "guidance": "Compare the HR role change notification and access review against current group memberships.",
+      "evidenceRefs": ["ev-review", "ev-role", "ev-auth"],
       "options": [
         {
           "id": "a",
-          "label": "The user signed in from a new location."
+          "label": "Morrison's account was properly updated on 2026-09-15, and the 02:14 UTC session used a newly granted Business Analyst permission."
         },
         {
           "id": "b",
-          "label": "The HR role change predates the access export, but the old privileged group remains."
+          "label": "Morrison's role permanently changed to Business Analyst on 2026-09-15, but his sysadmin and DBA privileges were never revoked, constituting a least-privilege violation."
         },
         {
           "id": "c",
-          "label": "The user has an active account."
+          "label": "Morrison was terminated from Northstar on 2026-09-15, so his entire account should have been deleted by the leaver script."
         },
         {
           "id": "d",
-          "label": "The access review is scheduled for next quarter."
+          "label": "The 7-day SLA on ticket SRV-20198 was met, but the IAM team accidentally re-added sysadmin groups during the Q3 access review."
         }
       ],
       "answerKey": "b",
-      "rationale": "The HR event establishes the effective role change; the IAM export establishes that privileged membership remains afterward."
+      "rationale": "HR confirmed Morrison's internal transfer from Senior Systems Administrator to Business Analyst on 2026-09-15, yet ticket SRV-20198 remained open and his production sysadmin/DBA groups were retained, violating least privilege."
     },
     {
-      "id": "iam-evidence-2",
-      "title": "Correlate authentication evidence",
+      "id": "isc-evidence-2",
+      "title": "Select the evidence of excessive access and suspicious use",
       "workspace": "evidence",
       "type": "multi_select",
       "skill": "evidence",
       "maxPoints": 15,
-      "prompt": "Which records are needed to assess whether the MFA exception is appropriately controlled?",
-      "guidance": "Select the policy, approval and actual authentication behaviour.",
-      "evidenceRefs": [
-        "ev-mfa",
-        "ev-login",
-        "ev-iam"
-      ],
+      "prompt": "Which log and review items constitute direct evidence of excessive privileges or suspicious privileged use by d.morrison? Select all that apply.",
+      "guidance": "Separate anomalous/unauthorised activity and residual entitlements from routine business-hours authentication.",
+      "evidenceRefs": ["ev-auth", "ev-review"],
       "options": [
         {
           "id": "a",
-          "label": "MFA policy requirement"
+          "label": "02:14–02:15 UTC SSH logins to prod-db-01 and prod-db-02 from residential Romanian IP 185.62.148.44."
         },
         {
           "id": "b",
-          "label": "Exception approval and scope"
+          "label": "02:15:49 UTC execution of SELECT * FROM customer_records LIMIT 50000 on prod-db-01."
         },
         {
           "id": "c",
-          "label": "Authentication events showing factor use"
+          "label": "Retention of sg-sysadmin-prod, sg-db-admin-prod and sg-network-ops 60+ days after role change."
         },
         {
           "id": "d",
-          "label": "The employee cafeteria schedule"
+          "label": "09:00:00 UTC Office365 corporate authentication from London HQ office IP 10.0.0.42 with MFA."
         }
       ],
-      "answerKey": [
-        "a",
-        "b",
-        "c"
-      ],
-      "rationale": "Policy, exception approval and observed authentication events are needed to test whether the exception operates within its approved bounds."
+      "answerKey": ["a", "b", "c"],
+      "rationale": "The 02:14 UTC SSH logins from a foreign residential IP (with an impossible/anomalous travel gap before the 09:00 UTC London office login), the 50,000-row customer_records query, and the retained production admin groups all demonstrate excessive access and suspected compromise. The 09:00 UTC Office365 login from the HQ office is normal activity."
     },
     {
-      "id": "iam-triage-1",
-      "title": "Prioritise identity findings",
+      "id": "isc-triage-1",
+      "title": "Classify each access control finding",
       "workspace": "triage",
       "type": "classification",
       "skill": "risk",
       "maxPoints": 20,
-      "prompt": "Classify the identity findings.",
-      "guidance": "Consider privileged access, scope of authentication exceptions and the strength of contextual evidence.",
-      "evidenceRefs": [
-        "ev-iam",
-        "ev-mfa",
-        "ev-login"
-      ],
+      "prompt": "Classify the severity of each identity and access control finding.",
+      "guidance": "Weigh active exploitation indicators, exposure of sensitive HR/customer data, and systemic process breakdowns.",
+      "evidenceRefs": ["ev-review", "ev-auth", "ev-mfa", "ev-role"],
       "items": [
         {
-          "id": "finding-privilege",
-          "label": "Former role retains production administrator access",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
+          "id": "finding-morrison-access",
+          "label": "Retained sysadmin & DBA privileges used from foreign IP",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
         },
         {
-          "id": "finding-mfa",
-          "label": "Broad service-account MFA exception",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
+          "id": "finding-walker-mfa",
+          "label": "Expired contractor MFA exception still active",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
         },
         {
-          "id": "finding-session",
-          "label": "Unfamiliar sign-in not yet correlated",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
+          "id": "finding-offboarding-sla",
+          "label": "IAM role-change SLA breached by 60+ days",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
         }
       ],
       "answerKey": {
-        "finding-privilege": "High",
-        "finding-mfa": "High",
-        "finding-session": "Medium"
+        "finding-morrison-access": "Critical",
+        "finding-walker-mfa": "High",
+        "finding-offboarding-sla": "High"
       },
-      "rationale": "Persistent privileged access and broad exceptions create material risk. The unfamiliar sign-in needs investigation but should not be labelled malicious without corroboration."
+      "rationale": "Active foreign-IP SSH and a 50,000-row customer database query using residual DBA privileges is Critical (potential active compromise and data exposure). An expired contractor MFA bypass paired with out-of-scope HR salary file access is High, as is a 60+ day systemic mover-deprovisioning SLA breach."
     },
     {
-      "id": "iam-triage-2",
-      "title": "Choose identity control actions",
+      "id": "isc-triage-2",
+      "title": "Select immediate containment actions",
       "workspace": "triage",
       "type": "multi_select",
       "skill": "risk",
       "maxPoints": 20,
-      "prompt": "Select appropriate actions to reduce identity risk while preserving service availability.",
-      "guidance": "Apply least privilege, validate dependencies and keep exceptions time-bound and reviewed.",
-      "evidenceRefs": [
-        "ev-iam",
-        "ev-mfa",
-        "ev-hr"
-      ],
+      "prompt": "Which immediate containment and remediation actions should be taken right now? Select all appropriate actions.",
+      "guidance": "Contain active exposure, escalate suspected compromise to Incident Response, and close the systemic IAM gap without jumping to unverified punitive account deletion.",
+      "evidenceRefs": ["ev-auth", "ev-mfa", "ev-role", "ev-review"],
       "options": [
         {
           "id": "a",
-          "label": "Remove or suspend inappropriate privileged membership after validating the role-change record."
+          "label": "Immediately revoke Morrison's sg-sysadmin-prod, sg-db-admin-prod and sg-network-ops memberships (and rotate SSH keys/sessions)."
         },
         {
           "id": "b",
-          "label": "Re-scope the service exception to non-interactive use and add an expiry/review date."
+          "label": "Revoke expired exception SRV-20214 and enforce MFA for Tracy Walker (and restrict HR share access)."
         },
         {
           "id": "c",
-          "label": "Disable MFA for all service accounts to avoid disruption."
+          "label": "Escalate Morrison's 02:14 UTC Romanian SSH login and 50,000-row DB query to Incident Response for compromise investigation."
         },
         {
           "id": "d",
-          "label": "Correlate the unfamiliar login with device and user confirmation."
+          "label": "Audit and complete pending IAM access reviews for all recent internal role changes and movers."
         },
         {
           "id": "e",
-          "label": "Close the observation because an exception approval exists."
+          "label": "Permanently delete Morrison's entire corporate account immediately before confirming whether credentials were stolen or legitimately used."
         }
       ],
-      "answerKey": [
-        "a",
-        "b",
-        "d"
-      ],
-      "rationale": "Remove inappropriate privilege, narrow and time-bound the exception, and investigate the unfamiliar event using corroborating telemetry."
+      "answerKey": ["a", "b", "c", "d"],
+      "rationale": "Revoking excessive groups, enforcing MFA on Walker's account, escalating the anomalous 02:14 UTC foreign login/DB query to IR, and auditing recent role-change tickets contain immediate risk and address root cause. Permanently deleting Morrison's corporate account without IR investigation risks destroying forensic session state and disrupting business before compromise is confirmed."
     },
     {
-      "id": "iam-comms-1",
-      "title": "Communicate the access remediation",
+      "id": "isc-comms-1",
+      "title": "Brief the IT Manager and CISO on access failures",
       "workspace": "inbox",
       "type": "written",
       "skill": "communication",
       "maxPoints": 30,
-      "prompt": "Draft a concise response to IAM Operations and the application owner explaining the access risk, immediate steps, service dependency checks and closure evidence.",
-      "guidance": "Be specific about least privilege, controlled exceptions, ownership and evidence.",
-      "evidenceRefs": [
-        "ev-iam",
-        "ev-mfa",
-        "ev-hr",
-        "ev-login"
-      ],
+      "prompt": "Write a concise briefing (4–6 sentences) to Liam Brook (IT Manager) and James Okafor (CISO) summarising the two access control failures, their severity, immediate containment actions, the HR/IAM SLA breach, and recommended IAM process improvements.",
+      "guidance": "Address both Morrison's retained privileges / suspicious 02:14 UTC access and Walker's expired MFA exception, note the SRV-20198 SLA breach, and propose concrete process fixes.",
+      "evidenceRefs": ["ev-review", "ev-auth", "ev-mfa", "ev-role"],
       "criteria": [
         {
-          "id": "evidence",
-          "label": "References the role-change and access evidence",
-          "keywords": [
-            "role change",
-            "hr",
-            "privileged",
-            "access review",
-            "group"
-          ],
-          "points": 8
+          "id": "morrison-violation",
+          "label": "Identifies Morrison's least-privilege violation and suspicious foreign-IP DB access",
+          "keywords": ["Morrison", "least privilege", "least-privilege", "sysadmin", "DBA", "Romania", "02:14", "customer_records", "role change"],
+          "points": 6
         },
         {
-          "id": "risk",
-          "label": "Explains least-privilege and MFA risk",
-          "keywords": [
-            "least privilege",
-            "mfa",
-            "privilege",
-            "exception",
-            "risk"
-          ],
-          "points": 8
+          "id": "walker-mfa",
+          "label": "Identifies Tracy Walker's expired MFA exception and bypass",
+          "keywords": ["Walker", "MFA", "SRV-20214", "expired", "exception", "bypass", "contractor"],
+          "points": 6
         },
         {
-          "id": "actions",
-          "label": "Proposes safe remediation and dependency validation",
-          "keywords": [
-            "remove",
-            "revoke",
-            "scope",
-            "dependency",
-            "non-interactive"
-          ],
-          "points": 7
+          "id": "containment",
+          "label": "States immediate containment actions (revoke groups, enforce MFA, escalate to IR)",
+          "keywords": ["revoke", "enforce", "escalate", "Incident Response", "IR", "contain", "rotate"],
+          "points": 6
         },
         {
-          "id": "assurance",
-          "label": "Defines owner and closure evidence",
-          "keywords": [
-            "owner",
-            "approval",
-            "expiry",
-            "review",
-            "evidence"
-          ],
-          "points": 7
+          "id": "sla-breach",
+          "label": "Mentions the SRV-20198 SLA breach (60+ days) and overdue access review",
+          "keywords": ["SLA", "SRV-20198", "breach", "60", "47", "overdue", "7-day"],
+          "points": 6
+        },
+        {
+          "id": "process-improvement",
+          "label": "Recommends IAM review / mover automation / exception expiry process improvements",
+          "keywords": ["automate", "automation", "process", "mover", "workflow", "expiry", "review", "HR", "webhook"],
+          "points": 6
         }
       ],
-      "rationale": "The response should reduce excess privilege without blindly breaking services and should leave an auditable trail."
+      "rationale": "Effective security leadership communication clearly separates the two findings, conveys Critical/High urgency, specifies immediate containment, acknowledges the SLA/process root cause, and sets out preventive IAM controls."
     }
   ]
 }
