@@ -23,7 +23,11 @@ def _perfect_answers(scenario: dict) -> dict:
             terms = []
             for criterion in task.get("criteria", []):
                 terms.extend(criterion.get("keywords", [])[:1])
-            answers[task["id"]] = " ".join(terms)
+            answers[task["id"]] = (
+                "Based on the reviewed evidence records and risk assessment findings, "
+                + ", ".join(terms)
+                + ". We recommend immediate owner assignment and clear next steps."
+            )
         else:
             answers[task["id"]] = task["answerKey"]
     return answers

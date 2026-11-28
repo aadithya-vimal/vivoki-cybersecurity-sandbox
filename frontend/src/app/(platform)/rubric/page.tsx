@@ -68,9 +68,9 @@ const TASK_MECHANICS = [
   },
   {
     type: "Written response",
-    rule: "Keyword-criterion + Human review",
+    rule: "Rudimentary deterministic + Human review (No live AI)",
     color: "#A78BFA",
-    detail: "Normalises whitespace and case, awarding each criterion's configured points when at least one configured keyword or phrase appears (capped at maxPoints). Always flagged with humanReviewRecommended = true.",
+    detail: "Live AI is NOT used in this sandbox (reserved for production builds). Normalises text, matches rubric keywords at word boundaries, applies a response-depth check (12+ words for full depth credit), and always flags humanReviewRecommended = true.",
   },
 ];
 
@@ -301,8 +301,8 @@ export default function RubricPage() {
           <div style={{ display: "flex", gap: 10 }}>
             <ShieldAlert size={17} style={{ color: "#FB923C", flexShrink: 0, marginTop: 2 }} />
             <div>
-              <strong style={{ color: "var(--text)", display: "block", marginBottom: 4 }}>Human-review flag</strong>
-              Keyword-criterion scoring is a deterministic heuristic, not semantic AI grading. Written stakeholder responses are always flagged for human evaluator inspection.
+              <strong style={{ color: "var(--text)", display: "block", marginBottom: 4 }}>No live AI in sandbox (rudimentary eval)</strong>
+              Live AI semantic grading is disabled in this sandbox environment and would only be enabled in a production build. Written responses undergo a rudimentary deterministic evaluation and are always flagged for human evaluator inspection.
             </div>
           </div>
           <div style={{ display: "flex", gap: 10 }}>

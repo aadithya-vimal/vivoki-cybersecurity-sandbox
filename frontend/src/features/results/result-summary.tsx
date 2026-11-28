@@ -17,11 +17,17 @@ type Result = {
   skills: Record<string, { name: string; weight: number; earned: number; maxPoints: number; percentage: number }>;
   taskResults: {
     taskId: string; title: string; skill: string; earned: number; maxPoints: number; percentage: number;
-    detail: { rationale: string; criteria?: { label?: string; correct?: boolean; points?: number; maxPoints?: number; matchedTerms?: string[] }[] };
+    detail: {
+      rationale: string;
+      depthNote?: string;
+      humanReviewRecommended?: boolean;
+      criteria?: { label?: string; correct?: boolean; points?: number; maxPoints?: number; matchedTerms?: string[] }[];
+    };
   }[];
   strengths: string[];
   weaknesses: string[];
   recommendations: string[];
+  evaluationNotice?: string;
   methodology: string;
   activity: { trackedActions: number; answersSubmitted: number };
 };
@@ -67,8 +73,36 @@ export function ResultSummary() {
       </div>
       <Panel><div className="panel-heading"><h2><Lightbulb size={17} /> Improvement recommendations</h2></div>{result.recommendations.length ? <ul className="recommendation-list">{result.recommendations.map((item) => <li key={item}>{item}</li>)}</ul> : <p className="muted-copy">Continue practising evidence-backed decision-making across all three competencies.</p>}</Panel>
       <Panel>
-        <div className="panel-heading"><div><div className="panel-kicker">TASK-LEVEL FEEDBACK</div><h2>Scoring detail</h2></div><Link href="/documentation#scoring" className="text-link">Read scoring guide <ArrowRight size={14} /></Link></div>
-        <div className="task-result-list">{result.taskResults.map((task) => <div className="task-result-row" key={task.taskId}><div className="task-result-main"><strong>{task.title}</strong><small>{task.skill === "evidence" ? "Evidence analysis" : task.skill === "risk" ? "Risk & triage" : "Communication"}</small><p>{task.detail.rationale}</p></div><div className="task-result-score"><strong>{task.earned.toFixed(1)}</strong><span>/ {task.maxPoints}</span><small>{task.percentage}%</small></div></div>)}</div>
+        <div className="panel-heading"><div><div className="panel-kicker">TASK-LEVEL FEEDBACK</div><h2>Scoring detail</h2></div><Link href="/rubric" className="text-link">Read scoring rubric <ArrowRight size={14} /></Link></div>
+        <div style={{ marginBottom: 14, padding: "10px 13px", borderRadius: 10, border: "1px solid rgba(251, 146, 60, 0.35)", background: "rgba(251, 146, 60, 0.08)", fontSize: 12, color: "#fed7aa", lineHeight: 1.55 }}>
+          <strong>Rudimentary Evaluation Notice (No Live AI):</strong>{" "}
+          {result.evaluationNotice || "Live AI is not being used for written-response evaluation in this sandbox (reserved for production builds). Written responses receive a rudimentary deterministic evaluation and are flagged for human review."}
+        </div>
+        <div className="task-result-list">
+          {result.taskResults.map((task) => (
+            <div className="task-result-row" key={task.taskId}>
+              <div className="task-result-main">
+                <strong>{task.title}</strong>
+                <small>{task.skill === "evidence" ? "Evidence analysis" : task.skill === "risk" ? "Risk & triage" : "Communication"}</small>
+                <p>{task.detail.rationale}</p>
+                {task.detail.depthNote && (
+                  <p style={{ marginTop: 4, fontSize: 11, color: "#fed7aa" }}>{task.detail.depthNote}</p>
+                )}
+                {task.detail.criteria && task.detail.criteria.some((c) => c.label) && (
+                  <div style={{ marginTop: 8, display: "grid", gap: 4 }}>
+                    {task.detail.criteria.filter((c) => c.label).map((c, idx) => (
+                      <div key={idx} style={{ fontSize: 11, color: (c.points ?? 0) > 0 ? "#6ee7b7" : "var(--muted)", display: "flex", justifyContent: "space-between", gap: 8 }}>
+                        <span>• {c.label} {c.matchedTerms && c.matchedTerms.length > 0 ? `(matched: ${c.matchedTerms.join(", ")})` : "(no match)"}</span>
+                        <strong>{c.points ?? 0} / {c.maxPoints ?? 0}</strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="task-result-score"><strong>{task.earned.toFixed(1)}</strong><span>/ {task.maxPoints}</span><small>{task.percentage}%</small></div>
+            </div>
+          ))}
+        </div>
         <div className="methodology-note"><ShieldCheck size={15} /><span>{result.methodology}</span></div>
       </Panel>
       <div className="result-footer-actions"><Link href="/assessments" className="button button-secondary">Explore other assessments</Link><Link href="/dashboard" className="button button-primary">Return to overview <ArrowRight size={15} /></Link></div>

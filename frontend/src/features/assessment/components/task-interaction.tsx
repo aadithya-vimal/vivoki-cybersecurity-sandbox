@@ -67,6 +67,9 @@ export function TaskInteraction({ task, value, onChange }: Props) {
             maxLength={6000}
           />
           <div className="written-answer-foot"><span>Autosaves after typing · Maximum 6,000 characters</span><span>{draft.length}/6000</span></div>
+          <div style={{ marginTop: 8, padding: "8px 10px", borderRadius: 8, border: "1px solid rgba(251, 146, 60, 0.3)", background: "rgba(251, 146, 60, 0.08)", fontSize: 11, color: "#fed7aa", lineHeight: 1.5 }}>
+            <strong>Rudimentary evaluation (no live AI):</strong> Live AI is not used for evaluating written answers in this sandbox — live AI grading is reserved for production builds. Your response is evaluated deterministically using word-boundary keyword coverage and response depth (12+ words for full depth credit), and flagged for human review.
+          </div>
         </div>
       )}
       <div className="answer-state"><CheckCircle2 size={14} /><span>{value === undefined || value === null || value === "" ? "No answer recorded yet" : "Your response is saved in this attempt"}</span></div>
