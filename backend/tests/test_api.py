@@ -1,0 +1,83 @@
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
+
+from app.api.dependencies import current_user_id
+from app.database.base import Base
+from app.database.session import get_db
+from app.main import app
+from app.core.config import settings
+
+engine = create_engine(
+    "sqlite://",
+    connect_args={"check_same_thread": False},
+    poolclass=StaticPool,
+)
+TestingSessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
+Base.metadata.create_all(bind=engine)
+
+
+def override_db():
+    session = TestingSessionLocal()
+    try:
+        yield session
+    finally:
+        session.close()
+
+
+app.dependency_overrides[get_db] = override_db
+client = TestClient(app)
+HEADERS = {
+    "X-Internal-Api-Key": settings.internal_api_key,
+    "X-Authenticated-User-Id": "candidate-test-user",
+}
+
+
+def test_attempt_lifecycle_and_candidate_redaction():
+    started = client.post("/api/attempts", headers=HEADERS, json={"scenarioSlug": "governance-risk-compliance"})
+    assert started.status_code == 201
+    attempt = started.json()
+    attempt_id = attempt["id"]
+    assert attempt["status"] == "in_progress"
+    assert "answerKey" not in attempt["scenario"]["tasks"][0]
+
+    saved = client.post(
+        f"/api/attempts/{attempt_id}/actions",
+        headers=HEADERS,
+        json={"actionType": "answer_saved", "targetId": "grc-evidence-1", "payload": {"answer": "b"}},
+    )
+    assert saved.status_code == 201
+
+    result = client.post(f"/api/attempts/{attempt_id}/submit", headers=HEADERS, json={})
+    assert result.status_code == 200
+    assert 0 <= result.json()["overallScore"] <= 100
+
+    completed = client.get(f"/api/results/{attempt_id}", headers=HEADERS)
+    assert completed.status_code == 200
+
+    blocked_write = client.post(
+        f"/api/attempts/{attempt_id}/actions",
+        headers=HEADERS,
+        json={"actionType": "answer_saved", "targetId": "grc-evidence-1", "payload": {"answer": "a"}},
+    )
+    assert blocked_write.status_code == 409
+
+
+def test_invalid_answer_shape_is_rejected_without_type_error():
+    started = client.post("/api/attempts", headers=HEADERS, json={"scenarioSlug": "governance-risk-compliance"})
+    attempt_id = started.json()["id"]
+    invalid = client.post(
+        f"/api/attempts/{attempt_id}/actions",
+        headers=HEADERS,
+        json={"actionType": "answer_saved", "targetId": "grc-evidence-1", "payload": {"answer": []}},
+    )
+    assert invalid.status_code == 422
+
+
+def test_attempt_cannot_be_read_by_another_user():
+    started = client.post("/api/attempts", headers=HEADERS, json={"scenarioSlug": "governance-risk-compliance"})
+    attempt_id = started.json()["id"]
+    other_user_headers = {**HEADERS, "X-Authenticated-User-Id": "another-user"}
+    response = client.get(f"/api/attempts/{attempt_id}", headers=other_user_headers)
+    assert response.status_code == 404

@@ -1,0 +1,365 @@
+{
+  "slug": "incident-response-coordination",
+  "title": "Customer Data Exposure",
+  "pillar": "Incident Response & Coordination",
+  "function": "RESPOND",
+  "level": "Intermediate",
+  "minutes": 40,
+  "summary": "A privileged employee account appears to have accessed and transferred customer records outside the normal workflow.",
+  "briefing": "At Northstar Services, a DLP alert and identity telemetry indicate that a privileged employee account may have accessed and transferred a large set of customer records. The facts are incomplete and the business needs a controlled response. Investigate the evidence, classify the incident, choose containment actions and communicate with stakeholders. This is a fictional tabletop exercise; no real systems are connected.",
+  "objectives": [
+    "Build a defensible incident timeline from available evidence.",
+    "Prioritise containment, evidence preservation and escalation.",
+    "Communicate incident status without speculation or premature attribution."
+  ],
+  "evidence": [
+    {
+      "id": "ev-auth",
+      "title": "Authentication and Privilege Log",
+      "type": "Identity log",
+      "file": "authentication.md",
+      "date": "2026-11-27",
+      "source": "Identity Provider",
+      "description": "Privileged sign-in, location and token events."
+    },
+    {
+      "id": "ev-dlp",
+      "title": "Customer Repository DLP Alert",
+      "type": "DLP alert",
+      "file": "dlp-alert.md",
+      "date": "2026-11-27",
+      "source": "Data Protection",
+      "description": "Unusual access volume and outbound transfer metadata."
+    },
+    {
+      "id": "ev-endpoint",
+      "title": "Endpoint Investigation Snapshot",
+      "type": "Endpoint telemetry",
+      "file": "endpoint-snapshot.md",
+      "date": "2026-11-27",
+      "source": "Endpoint Security",
+      "description": "Process timeline and device status."
+    },
+    {
+      "id": "ev-irplan",
+      "title": "Incident Response Standard",
+      "type": "Policy",
+      "file": "incident-standard.md",
+      "date": "2026-08-12",
+      "source": "Security Governance",
+      "description": "Severity, evidence handling and notification requirements."
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg-ciso",
+      "from": "Mira Shah · Security Lead",
+      "role": "Incident commander",
+      "time": "14:02",
+      "subject": "Initial incident assessment required",
+      "body": "Please provide a first assessment, what is confirmed versus suspected, and the containment steps you recommend. Do not speculate about intent."
+    },
+    {
+      "id": "msg-legal",
+      "from": "Evan Brooks · Legal & Privacy",
+      "role": "Legal stakeholder",
+      "time": "14:11",
+      "subject": "Potential personal data exposure",
+      "body": "We need a timeline, data categories and evidence of exposure before determining notification obligations. Preserve the original records and document any access or collection."
+    },
+    {
+      "id": "msg-ops",
+      "from": "Nadia Flores · Operations Director",
+      "role": "Business stakeholder",
+      "time": "14:18",
+      "subject": "Service continuity concern",
+      "body": "The account supports month-end reporting. What access can be restricted immediately while the team preserves service continuity and evidence?"
+    }
+  ],
+  "findingItems": [
+    {
+      "id": "finding-auth",
+      "label": "Privileged session from unusual context",
+      "detail": "Privileged sign-in from a new device and region with token refresh activity shortly before repository access.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    },
+    {
+      "id": "finding-dlp",
+      "label": "Unusual customer-record transfer",
+      "detail": "DLP recorded a large outbound transfer from a restricted customer repository outside the usual schedule.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    },
+    {
+      "id": "finding-endpoint",
+      "label": "Endpoint process not in baseline",
+      "detail": "A new process initiated the outbound connection; destination ownership has not yet been validated.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "ir-evidence-1",
+      "title": "Establish the incident sequence",
+      "workspace": "evidence",
+      "type": "single_choice",
+      "skill": "evidence",
+      "maxPoints": 15,
+      "prompt": "Which timeline is most consistent with the supplied evidence?",
+      "guidance": "Correlate identity, repository and endpoint events without adding unverified attribution.",
+      "evidenceRefs": [
+        "ev-auth",
+        "ev-dlp",
+        "ev-endpoint"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "DLP alert occurred first, then the account signed in and no endpoint activity followed."
+        },
+        {
+          "id": "b",
+          "label": "Privileged sign-in and token activity preceded unusual repository access and an outbound transfer."
+        },
+        {
+          "id": "c",
+          "label": "The endpoint process proves a deliberate data theft by the employee."
+        },
+        {
+          "id": "d",
+          "label": "The events are unrelated because they come from different systems."
+        }
+      ],
+      "answerKey": "b",
+      "rationale": "The supplied telemetry supports a sequence from privileged access to repository activity and transfer. It does not establish intent."
+    },
+    {
+      "id": "ir-evidence-2",
+      "title": "Identify what must be preserved",
+      "workspace": "evidence",
+      "type": "multi_select",
+      "skill": "evidence",
+      "maxPoints": 15,
+      "prompt": "Which evidence should be preserved for the investigation?",
+      "guidance": "Select the original records needed to reconstruct identity, data access and endpoint activity.",
+      "evidenceRefs": [
+        "ev-auth",
+        "ev-dlp",
+        "ev-endpoint",
+        "ev-irplan"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "Original authentication and token logs with timestamps"
+        },
+        {
+          "id": "b",
+          "label": "Original DLP event and transfer metadata"
+        },
+        {
+          "id": "c",
+          "label": "Endpoint process and device telemetry"
+        },
+        {
+          "id": "d",
+          "label": "A rewritten spreadsheet that removes original timestamps"
+        },
+        {
+          "id": "e",
+          "label": "Unverified employee rumours"
+        }
+      ],
+      "answerKey": [
+        "a",
+        "b",
+        "c"
+      ],
+      "rationale": "Preserve original logs and endpoint evidence with timestamps and access controls. Do not replace source records with altered summaries."
+    },
+    {
+      "id": "ir-triage-1",
+      "title": "Classify incident findings",
+      "workspace": "triage",
+      "type": "classification",
+      "skill": "risk",
+      "maxPoints": 20,
+      "prompt": "Classify the severity of each finding using the available evidence.",
+      "guidance": "Prioritise potential customer-data exposure and consider the corroborating identity and endpoint signals.",
+      "evidenceRefs": [
+        "ev-auth",
+        "ev-dlp",
+        "ev-endpoint"
+      ],
+      "items": [
+        {
+          "id": "finding-auth",
+          "label": "Privileged sign-in from unusual context",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        },
+        {
+          "id": "finding-dlp",
+          "label": "Unusual transfer from restricted customer repository",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        },
+        {
+          "id": "finding-endpoint",
+          "label": "Unbaselined process initiated transfer connection",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        }
+      ],
+      "answerKey": {
+        "finding-auth": "High",
+        "finding-dlp": "Critical",
+        "finding-endpoint": "High"
+      },
+      "rationale": "Potential customer-data exposure warrants the highest priority. The identity and endpoint anomalies are significant corroborating findings."
+    },
+    {
+      "id": "ir-triage-2",
+      "title": "Choose immediate containment actions",
+      "workspace": "triage",
+      "type": "multi_select",
+      "skill": "risk",
+      "maxPoints": 20,
+      "prompt": "Which initial actions best balance containment, evidence preservation and service continuity?",
+      "guidance": "Select reversible, proportionate actions and preserve evidence before destructive changes.",
+      "evidenceRefs": [
+        "ev-auth",
+        "ev-dlp",
+        "ev-endpoint",
+        "ev-irplan"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "Suspend or revoke the suspect privileged session and validate replacement access."
+        },
+        {
+          "id": "b",
+          "label": "Restrict the affected repository or transfer path while preserving logs."
+        },
+        {
+          "id": "c",
+          "label": "Wipe the endpoint immediately before collecting evidence."
+        },
+        {
+          "id": "d",
+          "label": "Notify the incident commander and privacy/legal stakeholders through the defined process."
+        },
+        {
+          "id": "e",
+          "label": "Publicly identify the employee as responsible before attribution is established."
+        }
+      ],
+      "answerKey": [
+        "a",
+        "b",
+        "d"
+      ],
+      "rationale": "Contain access and transfer, preserve original evidence and escalate through the incident process. Avoid destructive or speculative actions."
+    },
+    {
+      "id": "ir-comms-1",
+      "title": "Send an initial incident update",
+      "workspace": "inbox",
+      "type": "written",
+      "skill": "communication",
+      "maxPoints": 30,
+      "prompt": "Draft a concise initial update to the incident commander and Legal & Privacy. Include confirmed observations, potential impact, containment, evidence preservation and what remains unknown.",
+      "guidance": "Do not assert data exfiltration, intent or a notification obligation unless the evidence and legal assessment establish it.",
+      "evidenceRefs": [
+        "ev-auth",
+        "ev-dlp",
+        "ev-endpoint",
+        "ev-irplan"
+      ],
+      "criteria": [
+        {
+          "id": "facts",
+          "label": "States observations without premature attribution",
+          "keywords": [
+            "observed",
+            "evidence",
+            "suspected",
+            "not yet confirmed",
+            "unknown"
+          ],
+          "points": 8
+        },
+        {
+          "id": "impact",
+          "label": "Identifies potential customer-data impact",
+          "keywords": [
+            "customer",
+            "restricted",
+            "data",
+            "exposure",
+            "transfer"
+          ],
+          "points": 7
+        },
+        {
+          "id": "containment",
+          "label": "Describes proportionate containment",
+          "keywords": [
+            "revoke",
+            "suspend",
+            "restrict",
+            "containment",
+            "access"
+          ],
+          "points": 8
+        },
+        {
+          "id": "coordination",
+          "label": "Includes evidence preservation and escalation",
+          "keywords": [
+            "preserve",
+            "logs",
+            "incident commander",
+            "legal",
+            "privacy"
+          ],
+          "points": 7
+        }
+      ],
+      "rationale": "The initial update should be factual, coordinated and careful not to overstate attribution or legal conclusions."
+    }
+  ]
+}

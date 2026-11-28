@@ -1,0 +1,1 @@
+"""Vivoki assessment API application."""

@@ -1,0 +1,60 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ArrowRight, BadgeCheck, BookOpen, CirclePlay, Clock3, ShieldCheck, Target } from "lucide-react";
+import Link from "next/link";
+import { motion } from "motion/react";
+import { apiFetch } from "@/lib/api";
+import { Panel } from "@/components/ui/panel";
+import { ScoreTrend } from "@/components/visuals/score-trend";
+import { OperationsMap } from "@/components/visuals/operations-map";
+import { SignalLoader } from "@/components/ui/signal-loader";
+
+type DashboardData = {
+  totalAssessments: number; started: number; completed: number; averageScore: number | null;
+  recentAttempts: { id: string; title: string; status: string; startedAt: string; score: number | null }[];
+};
+
+export default function DashboardPage() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [error, setError] = useState("");
+  useEffect(() => { apiFetch<DashboardData>("dashboard").then(setData).catch((caught) => setError(caught.message)); }, []);
+
+  return (
+    <motion.div className="page-stack" initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+      <div className="page-heading"><div><div className="eyebrow">OVERVIEW / LEARNER WORKSPACE</div><h1>Good to have you here.</h1><p>Your investigations, assessment activity and capability progress in one place.</p></div><Link href="/assessments" className="button button-primary"><CirclePlay size={16} /> Explore assessments</Link></div>
+      {error && <div className="inline-error">{error}</div>}
+      {!data ? <SignalLoader label="Loading workspace metrics" /> : <>
+        <div className="metric-grid">
+          <Metric icon={<ShieldCheck size={17} />} label="Available assessments" value={data.totalAssessments} detail="Across six security functions" />
+          <Metric icon={<ClipboardMark />} label="Assessments started" value={data.started} detail="Your investigation history" />
+          <Metric icon={<BadgeCheck size={17} />} label="Completed" value={data.completed} detail="Submitted assessments" />
+          <Metric icon={<Target size={17} />} label="Average score" value={data.averageScore === null ? "—" : `${data.averageScore}`} detail="Weighted out of 100" />
+        </div>
+        <div className="dashboard-grid-main">
+          <Panel>
+            <div className="panel-heading"><div><div className="panel-kicker">CAPABILITY SNAPSHOT</div><h2>Assessment performance</h2></div><span className="panel-period">Illustrative trend</span></div>
+            <div className="chart-legend"><span><i /> Readiness score</span><small>Scale 0–100</small></div>
+            <ScoreTrend />
+            <div className="chart-caption">This sample trend is a visual reference until enough completed attempts exist for a meaningful personal trend.</div>
+          </Panel>
+          <Panel>
+            <div className="panel-heading"><div><div className="panel-kicker">HOW THE WORKSPACE CONNECTS</div><h2>Investigation flow</h2></div><span className="live-label"><i /> LIVE MODEL</span></div>
+            <OperationsMap />
+            <div className="map-footnote">Evidence informs triage. Decisions are recorded and evaluated in context.</div>
+          </Panel>
+        </div>
+        <Panel>
+          <div className="panel-heading"><div><div className="panel-kicker">RECENT ACTIVITY</div><h2>Your assessments</h2></div><Link href="/assessments" className="text-link">View all <ArrowRight size={14} /></Link></div>
+          {data.recentAttempts.length === 0 ? <div className="empty-inline"><BookOpen size={20} /><div><strong>No assessment activity yet</strong><span>Choose a scenario to begin your first investigation.</span></div><Link href="/assessments" className="button button-secondary">Browse scenarios</Link></div> : <div className="recent-list">{data.recentAttempts.map((item) => <div className="recent-row" key={item.id}><span className="recent-icon"><ShieldCheck size={16} /></span><div className="recent-main"><strong>{item.title}</strong><small>{new Date(item.startedAt).toLocaleString()}</small></div><span className={`status-tag ${item.status}`}>{item.status === "completed" ? "Completed" : "In progress"}</span>{item.score !== null && <strong className="recent-score">{item.score}</strong>}<Link className="icon-link" href={item.status === "completed" ? `/results/${item.id}` : `/attempts/${item.id}`}><ArrowRight size={15} /></Link></div>)}</div>}
+        </Panel>
+        <div className="dashboard-foot-grid"><div className="foot-note"><Clock3 size={16} /><div><strong>Designed for deliberate judgement</strong><span>Each scenario rewards evidence-based reasoning, proportionate action and clear communication.</span></div></div><div className="foot-note"><ShieldCheck size={16} /><div><strong>Fictional, contained exercises</strong><span>No real systems, accounts or networks are accessed by these assessments.</span></div></div></div>
+      </>}
+    </motion.div>
+  );
+}
+
+function Metric({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: string | number; detail: string }) {
+  return <Panel><div className="metric-top"><span className="metric-icon">{icon}</span><span className="metric-label">{label}</span></div><div className="metric-value">{value}</div><div className="metric-detail">{detail}</div></Panel>;
+}
+function ClipboardMark() { return <BookOpen size={17} />; }

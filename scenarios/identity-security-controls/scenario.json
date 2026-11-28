@@ -1,0 +1,358 @@
+{
+  "slug": "identity-security-controls",
+  "title": "The Privileged Session",
+  "pillar": "Identity & Security Controls",
+  "function": "PROTECT",
+  "level": "Intermediate",
+  "minutes": 35,
+  "summary": "A privileged account retains access after a role change, while an authentication exception bypasses a required second factor.",
+  "briefing": "At Alder Financial Operations, a fictional services firm, an access review has surfaced a privileged account that was not updated after a role change. A separate service account uses an authentication exception that may be broader than intended. Validate the access evidence, assess the control weakness and recommend proportionate remediation.",
+  "objectives": [
+    "Validate identity lifecycle and authentication evidence.",
+    "Assess privilege, authentication and segregation-of-duties risks.",
+    "Recommend access remediation and accountable communication."
+  ],
+  "evidence": [
+    {
+      "id": "ev-iam",
+      "title": "Identity Access Review Export",
+      "type": "Access review",
+      "file": "access-review.md",
+      "date": "2026-11-26",
+      "source": "Identity Governance",
+      "description": "User roles, privileged groups and review status."
+    },
+    {
+      "id": "ev-mfa",
+      "title": "Authentication Policy and Exception",
+      "type": "Policy exception",
+      "file": "mfa-exception.md",
+      "date": "2026-10-14",
+      "source": "Identity Security",
+      "description": "MFA requirement and approved service-account exception."
+    },
+    {
+      "id": "ev-hr",
+      "title": "HR Role Change Notification",
+      "type": "HR event",
+      "file": "role-change.md",
+      "date": "2026-11-19",
+      "source": "People Operations",
+      "description": "Role transfer and effective date."
+    },
+    {
+      "id": "ev-login",
+      "title": "Authentication Event Sample",
+      "type": "Authentication log",
+      "file": "auth-events.md",
+      "date": "2026-11-26",
+      "source": "Identity Provider",
+      "description": "Sign-in events, factor use and session metadata."
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg-iam",
+      "from": "Tara Bose · IAM Operations",
+      "role": "Technical stakeholder",
+      "time": "08:52",
+      "subject": "Access review exception",
+      "body": "The access export shows a user retained a production administrator group after a role transfer. Please advise whether we should remove it immediately or wait for the manager review."
+    },
+    {
+      "id": "msg-app",
+      "from": "Victor Lane · Application Owner",
+      "role": "Business stakeholder",
+      "time": "09:03",
+      "subject": "Service account dependency",
+      "body": "The integration account has an approved MFA exception. We need to understand whether the exception is narrowly scoped and how to maintain service availability."
+    },
+    {
+      "id": "msg-audit",
+      "from": "Priya Nair · Internal Audit",
+      "role": "Assurance stakeholder",
+      "time": "09:18",
+      "subject": "Evidence needed for closure",
+      "body": "Please document the access owner, approval basis, compensating controls and evidence required to close this observation."
+    }
+  ],
+  "findingItems": [
+    {
+      "id": "finding-privilege",
+      "label": "Former role retains production administrator access",
+      "detail": "HR confirms a role change effective seven days ago; IAM export shows the old privileged group remains.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    },
+    {
+      "id": "finding-mfa",
+      "label": "Service account MFA exception has broad scope",
+      "detail": "Exception approval exists, but the scope includes interactive sign-in and lacks a recent review.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    },
+    {
+      "id": "finding-session",
+      "label": "Authentication sample includes unfamiliar location",
+      "detail": "One sign-in is from a new region, but the event is not correlated with device or user confirmation.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "iam-evidence-1",
+      "title": "Validate the access lifecycle gap",
+      "workspace": "evidence",
+      "type": "single_choice",
+      "skill": "evidence",
+      "maxPoints": 15,
+      "prompt": "What is the strongest evidence that the privileged access is inappropriate?",
+      "guidance": "Correlate the authoritative role-change event with the current access state.",
+      "evidenceRefs": [
+        "ev-iam",
+        "ev-hr"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "The user signed in from a new location."
+        },
+        {
+          "id": "b",
+          "label": "The HR role change predates the access export, but the old privileged group remains."
+        },
+        {
+          "id": "c",
+          "label": "The user has an active account."
+        },
+        {
+          "id": "d",
+          "label": "The access review is scheduled for next quarter."
+        }
+      ],
+      "answerKey": "b",
+      "rationale": "The HR event establishes the effective role change; the IAM export establishes that privileged membership remains afterward."
+    },
+    {
+      "id": "iam-evidence-2",
+      "title": "Correlate authentication evidence",
+      "workspace": "evidence",
+      "type": "multi_select",
+      "skill": "evidence",
+      "maxPoints": 15,
+      "prompt": "Which records are needed to assess whether the MFA exception is appropriately controlled?",
+      "guidance": "Select the policy, approval and actual authentication behaviour.",
+      "evidenceRefs": [
+        "ev-mfa",
+        "ev-login",
+        "ev-iam"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "MFA policy requirement"
+        },
+        {
+          "id": "b",
+          "label": "Exception approval and scope"
+        },
+        {
+          "id": "c",
+          "label": "Authentication events showing factor use"
+        },
+        {
+          "id": "d",
+          "label": "The employee cafeteria schedule"
+        }
+      ],
+      "answerKey": [
+        "a",
+        "b",
+        "c"
+      ],
+      "rationale": "Policy, exception approval and observed authentication events are needed to test whether the exception operates within its approved bounds."
+    },
+    {
+      "id": "iam-triage-1",
+      "title": "Prioritise identity findings",
+      "workspace": "triage",
+      "type": "classification",
+      "skill": "risk",
+      "maxPoints": 20,
+      "prompt": "Classify the identity findings.",
+      "guidance": "Consider privileged access, scope of authentication exceptions and the strength of contextual evidence.",
+      "evidenceRefs": [
+        "ev-iam",
+        "ev-mfa",
+        "ev-login"
+      ],
+      "items": [
+        {
+          "id": "finding-privilege",
+          "label": "Former role retains production administrator access",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        },
+        {
+          "id": "finding-mfa",
+          "label": "Broad service-account MFA exception",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        },
+        {
+          "id": "finding-session",
+          "label": "Unfamiliar sign-in not yet correlated",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        }
+      ],
+      "answerKey": {
+        "finding-privilege": "High",
+        "finding-mfa": "High",
+        "finding-session": "Medium"
+      },
+      "rationale": "Persistent privileged access and broad exceptions create material risk. The unfamiliar sign-in needs investigation but should not be labelled malicious without corroboration."
+    },
+    {
+      "id": "iam-triage-2",
+      "title": "Choose identity control actions",
+      "workspace": "triage",
+      "type": "multi_select",
+      "skill": "risk",
+      "maxPoints": 20,
+      "prompt": "Select appropriate actions to reduce identity risk while preserving service availability.",
+      "guidance": "Apply least privilege, validate dependencies and keep exceptions time-bound and reviewed.",
+      "evidenceRefs": [
+        "ev-iam",
+        "ev-mfa",
+        "ev-hr"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "Remove or suspend inappropriate privileged membership after validating the role-change record."
+        },
+        {
+          "id": "b",
+          "label": "Re-scope the service exception to non-interactive use and add an expiry/review date."
+        },
+        {
+          "id": "c",
+          "label": "Disable MFA for all service accounts to avoid disruption."
+        },
+        {
+          "id": "d",
+          "label": "Correlate the unfamiliar login with device and user confirmation."
+        },
+        {
+          "id": "e",
+          "label": "Close the observation because an exception approval exists."
+        }
+      ],
+      "answerKey": [
+        "a",
+        "b",
+        "d"
+      ],
+      "rationale": "Remove inappropriate privilege, narrow and time-bound the exception, and investigate the unfamiliar event using corroborating telemetry."
+    },
+    {
+      "id": "iam-comms-1",
+      "title": "Communicate the access remediation",
+      "workspace": "inbox",
+      "type": "written",
+      "skill": "communication",
+      "maxPoints": 30,
+      "prompt": "Draft a concise response to IAM Operations and the application owner explaining the access risk, immediate steps, service dependency checks and closure evidence.",
+      "guidance": "Be specific about least privilege, controlled exceptions, ownership and evidence.",
+      "evidenceRefs": [
+        "ev-iam",
+        "ev-mfa",
+        "ev-hr",
+        "ev-login"
+      ],
+      "criteria": [
+        {
+          "id": "evidence",
+          "label": "References the role-change and access evidence",
+          "keywords": [
+            "role change",
+            "hr",
+            "privileged",
+            "access review",
+            "group"
+          ],
+          "points": 8
+        },
+        {
+          "id": "risk",
+          "label": "Explains least-privilege and MFA risk",
+          "keywords": [
+            "least privilege",
+            "mfa",
+            "privilege",
+            "exception",
+            "risk"
+          ],
+          "points": 8
+        },
+        {
+          "id": "actions",
+          "label": "Proposes safe remediation and dependency validation",
+          "keywords": [
+            "remove",
+            "revoke",
+            "scope",
+            "dependency",
+            "non-interactive"
+          ],
+          "points": 7
+        },
+        {
+          "id": "assurance",
+          "label": "Defines owner and closure evidence",
+          "keywords": [
+            "owner",
+            "approval",
+            "expiry",
+            "review",
+            "evidence"
+          ],
+          "points": 7
+        }
+      ],
+      "rationale": "The response should reduce excess privilege without blindly breaking services and should leave an auditable trail."
+    }
+  ]
+}

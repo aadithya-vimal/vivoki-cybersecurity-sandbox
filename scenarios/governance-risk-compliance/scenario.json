@@ -1,0 +1,357 @@
+{
+  "slug": "governance-risk-compliance",
+  "title": "The Unowned Control",
+  "pillar": "Governance, Risk & Compliance",
+  "function": "GOVERN",
+  "level": "Intermediate",
+  "minutes": 35,
+  "summary": "A scheduled assurance review finds that critical customer-data controls have no clear owner, inconsistent evidence and an overdue risk treatment plan.",
+  "briefing": "You are supporting the security assurance lead at Northstar Services, a fictional business that processes customer records for enterprise clients. An internal review has found gaps in control ownership, retention evidence and supplier oversight. Your job is to establish what the evidence proves, prioritise the control gaps and prepare a defensible update for the risk committee. Do not assume that a policy statement proves an operating control.",
+  "objectives": [
+    "Distinguish policy intent from evidence that a control operates.",
+    "Assess control gaps against business impact and risk ownership.",
+    "Recommend proportionate treatment, accountability and communication."
+  ],
+  "evidence": [
+    {
+      "id": "ev-policy",
+      "title": "Customer Data Handling Standard",
+      "type": "Policy",
+      "file": "customer-data-standard.md",
+      "date": "2026-10-02",
+      "source": "Security Governance",
+      "description": "Approved policy excerpt covering access reviews, retention and accountable control owners."
+    },
+    {
+      "id": "ev-audit",
+      "title": "Internal Assurance Finding GRC-014",
+      "type": "Audit finding",
+      "file": "assurance-finding.md",
+      "date": "2026-11-18",
+      "source": "Internal Audit",
+      "description": "Testing notes showing missing review records and an overdue remediation item."
+    },
+    {
+      "id": "ev-risk",
+      "title": "Enterprise Risk Register Extract",
+      "type": "Risk register",
+      "file": "risk-register.md",
+      "date": "2026-11-21",
+      "source": "Enterprise Risk",
+      "description": "Risk statement, inherent/residual rating, owner and treatment status."
+    },
+    {
+      "id": "ev-supplier",
+      "title": "Supplier Assurance Summary",
+      "type": "Supplier record",
+      "file": "supplier-assurance.md",
+      "date": "2026-11-22",
+      "source": "Procurement",
+      "description": "Third-party assurance status and gaps in contractual evidence."
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg-ciso",
+      "from": "Mira Shah · Security Assurance Lead",
+      "role": "Internal stakeholder",
+      "time": "09:14",
+      "subject": "Control ownership before committee review",
+      "body": "The committee wants a concise view of what is actually operating, not a restatement of policy. Please identify the accountable owner and the evidence still missing."
+    },
+    {
+      "id": "msg-proc",
+      "from": "Daniel Reed · Procurement",
+      "role": "Business stakeholder",
+      "time": "09:27",
+      "subject": "Supplier evidence request",
+      "body": "The processor says its annual assurance pack is being refreshed. Can we mark the supplier control complete while we wait? Please explain the defensible position."
+    },
+    {
+      "id": "msg-risk",
+      "from": "Leena Das · Enterprise Risk",
+      "role": "Risk stakeholder",
+      "time": "09:41",
+      "subject": "Treatment plan and residual risk",
+      "body": "I need a prioritised treatment recommendation with a named owner, target date and interim control for the risk register."
+    }
+  ],
+  "findingItems": [
+    {
+      "id": "finding-owner",
+      "label": "No named owner for periodic access review",
+      "detail": "The policy requires quarterly reviews, but the control register has no accountable owner and no completed review evidence.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    },
+    {
+      "id": "finding-retention",
+      "label": "Retention evidence incomplete",
+      "detail": "A retention standard exists, but the sampled export has no deletion certificate or system execution log.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    },
+    {
+      "id": "finding-supplier",
+      "label": "Supplier assurance pack overdue",
+      "detail": "The supplier evidence is overdue by 18 days; the current contract still requires notification and annual review.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "grc-evidence-1",
+      "title": "Separate policy from operating evidence",
+      "workspace": "evidence",
+      "type": "single_choice",
+      "skill": "evidence",
+      "maxPoints": 15,
+      "prompt": "Which conclusion is best supported by the evidence about quarterly access reviews?",
+      "guidance": "Select the conclusion that distinguishes a documented requirement from proof of operation.",
+      "evidenceRefs": [
+        "ev-policy",
+        "ev-audit"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "The control is effective because the policy requires it."
+        },
+        {
+          "id": "b",
+          "label": "The control design exists, but operating effectiveness is not demonstrated."
+        },
+        {
+          "id": "c",
+          "label": "The control is unnecessary because no breach is reported."
+        },
+        {
+          "id": "d",
+          "label": "The supplier is responsible for performing the internal review."
+        }
+      ],
+      "answerKey": "b",
+      "rationale": "A policy defines expected behaviour. The missing owner and absent review records mean operating effectiveness has not been demonstrated."
+    },
+    {
+      "id": "grc-evidence-2",
+      "title": "Build an evidence-backed finding",
+      "workspace": "evidence",
+      "type": "multi_select",
+      "skill": "evidence",
+      "maxPoints": 15,
+      "prompt": "Which evidence should be cited in the finding about incomplete retention assurance? Select all relevant items.",
+      "guidance": "Select source material that directly supports the finding, not merely related context.",
+      "evidenceRefs": [
+        "ev-policy",
+        "ev-audit",
+        "ev-risk"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "The policy retention requirement"
+        },
+        {
+          "id": "b",
+          "label": "The audit sample showing no deletion certificate or execution log"
+        },
+        {
+          "id": "c",
+          "label": "The unrelated supplier marketing brochure"
+        },
+        {
+          "id": "d",
+          "label": "The risk register treatment status for the retention gap"
+        }
+      ],
+      "answerKey": [
+        "a",
+        "b",
+        "d"
+      ],
+      "rationale": "The policy establishes the requirement; the sample shows the evidence gap; the risk register provides the current treatment context."
+    },
+    {
+      "id": "grc-triage-1",
+      "title": "Rate the control gaps",
+      "workspace": "triage",
+      "type": "classification",
+      "skill": "risk",
+      "maxPoints": 20,
+      "prompt": "Classify each finding using the evidence and potential business impact.",
+      "guidance": "Use the risk descriptions and evidence. Critical means immediate severe impact; high requires prompt treatment; medium is controlled but requires planned remediation.",
+      "evidenceRefs": [
+        "ev-audit",
+        "ev-risk",
+        "ev-supplier"
+      ],
+      "items": [
+        {
+          "id": "finding-owner",
+          "label": "Access review has no owner or evidence",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        },
+        {
+          "id": "finding-retention",
+          "label": "Retention execution cannot be evidenced",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        },
+        {
+          "id": "finding-supplier",
+          "label": "Supplier assurance is 18 days overdue",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        }
+      ],
+      "answerKey": {
+        "finding-owner": "High",
+        "finding-retention": "High",
+        "finding-supplier": "Medium"
+      },
+      "rationale": "Unowned access review and unverified deletion create meaningful assurance exposure and should be treated promptly. The supplier delay needs follow-up, but the current evidence does not establish an immediate critical event."
+    },
+    {
+      "id": "grc-triage-2",
+      "title": "Prioritise defensible treatment",
+      "workspace": "triage",
+      "type": "multi_select",
+      "skill": "risk",
+      "maxPoints": 20,
+      "prompt": "Which actions form the strongest immediate treatment plan? Select all appropriate actions.",
+      "guidance": "Prioritise accountability, interim risk reduction, evidence collection and documented acceptance/escalation.",
+      "evidenceRefs": [
+        "ev-policy",
+        "ev-risk",
+        "ev-supplier"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "Assign an accountable control owner and set a dated access-review cycle."
+        },
+        {
+          "id": "b",
+          "label": "Record the evidence gap and agree an interim compensating check."
+        },
+        {
+          "id": "c",
+          "label": "Mark every finding closed because a policy exists."
+        },
+        {
+          "id": "d",
+          "label": "Request supplier evidence and escalate the overdue item under the contract."
+        },
+        {
+          "id": "e",
+          "label": "Remove the risk from the register until the next audit."
+        }
+      ],
+      "answerKey": [
+        "a",
+        "b",
+        "d"
+      ],
+      "rationale": "A defensible treatment plan assigns an owner, reduces interim exposure and follows up supplier assurance while maintaining an auditable risk record."
+    },
+    {
+      "id": "grc-comms-1",
+      "title": "Brief the risk committee",
+      "workspace": "inbox",
+      "type": "written",
+      "skill": "communication",
+      "maxPoints": 30,
+      "prompt": "Write a concise committee update (3–6 sentences) describing the principal control gaps, their priority, accountability and next steps.",
+      "guidance": "Avoid claiming compliance or effectiveness without evidence. Mention ownership, an interim control, supplier follow-up and a target date.",
+      "evidenceRefs": [
+        "ev-audit",
+        "ev-risk",
+        "ev-supplier"
+      ],
+      "criteria": [
+        {
+          "id": "accuracy",
+          "label": "Accurately distinguishes policy from operating evidence",
+          "keywords": [
+            "policy",
+            "evidence",
+            "operating",
+            "not demonstrated",
+            "not evidenced"
+          ],
+          "points": 8
+        },
+        {
+          "id": "risk",
+          "label": "States priority and business risk",
+          "keywords": [
+            "high",
+            "medium",
+            "risk",
+            "customer data",
+            "exposure"
+          ],
+          "points": 7
+        },
+        {
+          "id": "ownership",
+          "label": "Names an accountable owner and dated treatment",
+          "keywords": [
+            "owner",
+            "accountable",
+            "deadline",
+            "target date",
+            "remediation"
+          ],
+          "points": 8
+        },
+        {
+          "id": "communication",
+          "label": "Communicates supplier follow-up and interim measure",
+          "keywords": [
+            "supplier",
+            "interim",
+            "compensating",
+            "escalate",
+            "review"
+          ],
+          "points": 7
+        }
+      ],
+      "rationale": "Strong committee communication is evidence-led, proportionate, accountable and explicit about what remains unresolved."
+    }
+  ]
+}

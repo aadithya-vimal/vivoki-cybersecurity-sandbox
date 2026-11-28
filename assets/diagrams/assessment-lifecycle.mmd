@@ -1,0 +1,11 @@
+flowchart TD
+  A[Scenario briefing] --> B[Evidence Vault]
+  B --> C[Interactive Triage Workspace]
+  C --> D[Stakeholder Inbox]
+  D --> E[Submit assessment]
+  E --> F[Deterministic rubric evaluation]
+  F --> G[Assessment Summary]
+  B -. action events .-> H[(Assessment action history)]
+  C -. action events .-> H
+  D -. action events .-> H
+  H --> F

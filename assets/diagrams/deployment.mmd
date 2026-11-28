@@ -1,0 +1,8 @@
+flowchart TB
+  U[Browser] --> N[Nginx]
+  N --> W[Next.js]
+  W -->|Better Auth session + BFF| A[Better Auth]
+  W -->|Private service identity| F[FastAPI]
+  A --> AD[(Auth SQLite / PostgreSQL)]
+  F --> DB[(Assessment SQLite / PostgreSQL)]
+  F --> S[Scenario packages]

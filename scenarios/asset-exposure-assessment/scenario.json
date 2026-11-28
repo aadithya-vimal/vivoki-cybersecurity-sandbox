@@ -1,0 +1,364 @@
+{
+  "slug": "asset-exposure-assessment",
+  "title": "The Unknown Asset",
+  "pillar": "Asset & Exposure Assessment",
+  "function": "IDENTIFY",
+  "level": "Intermediate",
+  "minutes": 35,
+  "summary": "A newly discovered cloud workload stores sensitive records but is missing from the asset inventory and has an exposed management interface.",
+  "briefing": "You are an analyst in the technology risk team at Meridian Health Exchange, a fictional organisation. A cloud discovery feed has identified an unmanaged workload. The owner is unclear, the data classification is incomplete and a vulnerability scan shows a reachable management service. Establish the asset context, assess exposure and recommend risk treatment.",
+  "objectives": [
+    "Establish asset ownership, criticality and data sensitivity.",
+    "Correlate discovery, configuration and vulnerability evidence.",
+    "Prioritise exposure reduction and accountable remediation."
+  ],
+  "evidence": [
+    {
+      "id": "ev-discovery",
+      "title": "Cloud Discovery Event",
+      "type": "Discovery record",
+      "file": "cloud-discovery.md",
+      "date": "2026-11-24",
+      "source": "Cloud Inventory",
+      "description": "New workload, network location and discovery metadata."
+    },
+    {
+      "id": "ev-data",
+      "title": "Data Classification Snapshot",
+      "type": "Data inventory",
+      "file": "data-classification.md",
+      "date": "2026-11-20",
+      "source": "Data Governance",
+      "description": "Sampled table names and sensitivity labels."
+    },
+    {
+      "id": "ev-scan",
+      "title": "External Exposure Scan",
+      "type": "Vulnerability scan",
+      "file": "exposure-scan.md",
+      "date": "2026-11-25",
+      "source": "Vulnerability Management",
+      "description": "Reachable management service and missing patch evidence."
+    },
+    {
+      "id": "ev-owner",
+      "title": "Ownership and Change Record",
+      "type": "Change record",
+      "file": "ownership-change.md",
+      "date": "2026-11-22",
+      "source": "Platform Engineering",
+      "description": "Change ticket and incomplete ownership handoff."
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg-platform",
+      "from": "Arjun Mehta · Platform Engineering",
+      "role": "Technical stakeholder",
+      "time": "10:02",
+      "subject": "Unknown workload owner",
+      "body": "The workload appears to have been created during a migration. Our team did not receive a completed handover. Can you identify what needs to be confirmed before we take ownership?"
+    },
+    {
+      "id": "msg-data",
+      "from": "Sofia Klein · Data Governance",
+      "role": "Data stakeholder",
+      "time": "10:11",
+      "subject": "Potential customer records",
+      "body": "The sampled table names suggest customer identifiers. The classification field is blank. Please do not treat this as public data until the data owner confirms it."
+    },
+    {
+      "id": "msg-risk",
+      "from": "Noah Chen · Technology Risk",
+      "role": "Risk stakeholder",
+      "time": "10:24",
+      "subject": "Exposure prioritisation",
+      "body": "Please recommend an immediate exposure reduction and the minimum evidence needed to close the inventory gap."
+    }
+  ],
+  "findingItems": [
+    {
+      "id": "finding-owner",
+      "label": "Asset lacks accountable owner",
+      "detail": "The cloud record has no owner and the migration change ticket has no completed handover.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    },
+    {
+      "id": "finding-data",
+      "label": "Sensitive data classification is missing",
+      "detail": "Sampled table names indicate customer identifiers but there is no approved classification.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    },
+    {
+      "id": "finding-service",
+      "label": "Management interface is externally reachable",
+      "detail": "A scanner confirms a public management port with an overdue security patch.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "asset-evidence-1",
+      "title": "Determine what the discovery proves",
+      "workspace": "evidence",
+      "type": "single_choice",
+      "skill": "evidence",
+      "maxPoints": 15,
+      "prompt": "Which statement is the most defensible description of the newly discovered workload?",
+      "guidance": "Separate facts confirmed by telemetry from assumptions that require a data or system owner.",
+      "evidenceRefs": [
+        "ev-discovery",
+        "ev-owner"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "It is safe to ignore because it was created during a migration."
+        },
+        {
+          "id": "b",
+          "label": "It is an unmanaged asset with incomplete ownership handover."
+        },
+        {
+          "id": "c",
+          "label": "It is confirmed to be a production database containing regulated health records."
+        },
+        {
+          "id": "d",
+          "label": "It is a false positive because no owner is listed."
+        }
+      ],
+      "answerKey": "b",
+      "rationale": "The discovery and change record confirm an asset and an incomplete handover. The exact data classification and business criticality still require confirmation."
+    },
+    {
+      "id": "asset-evidence-2",
+      "title": "Correlate exposure evidence",
+      "workspace": "evidence",
+      "type": "multi_select",
+      "skill": "evidence",
+      "maxPoints": 15,
+      "prompt": "Which sources should be correlated to understand the asset exposure?",
+      "guidance": "Select evidence that establishes network reachability, data sensitivity and responsibility.",
+      "evidenceRefs": [
+        "ev-discovery",
+        "ev-data",
+        "ev-scan",
+        "ev-owner"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "Cloud discovery metadata"
+        },
+        {
+          "id": "b",
+          "label": "Data classification snapshot"
+        },
+        {
+          "id": "c",
+          "label": "External exposure scan"
+        },
+        {
+          "id": "d",
+          "label": "Change and ownership handover record"
+        },
+        {
+          "id": "e",
+          "label": "A generic cloud provider advertisement"
+        }
+      ],
+      "answerKey": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "rationale": "The finding depends on asset identity, data context, external exposure and ownership; all four records contribute."
+    },
+    {
+      "id": "asset-triage-1",
+      "title": "Classify the exposure findings",
+      "workspace": "triage",
+      "type": "classification",
+      "skill": "risk",
+      "maxPoints": 20,
+      "prompt": "Classify each asset finding by priority.",
+      "guidance": "Consider likelihood, reachability, data sensitivity and the absence of ownership.",
+      "evidenceRefs": [
+        "ev-data",
+        "ev-scan",
+        "ev-owner"
+      ],
+      "items": [
+        {
+          "id": "finding-owner",
+          "label": "No accountable owner or handover",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        },
+        {
+          "id": "finding-data",
+          "label": "Potentially sensitive records are unclassified",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        },
+        {
+          "id": "finding-service",
+          "label": "Exposed, unpatched management service",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        }
+      ],
+      "answerKey": {
+        "finding-owner": "Medium",
+        "finding-data": "High",
+        "finding-service": "Critical"
+      },
+      "rationale": "External reachability combined with a missing patch is the most urgent exposure. Potential customer data needs prompt classification; missing ownership is a governance gap requiring resolution."
+    },
+    {
+      "id": "asset-triage-2",
+      "title": "Select immediate treatment actions",
+      "workspace": "triage",
+      "type": "multi_select",
+      "skill": "risk",
+      "maxPoints": 20,
+      "prompt": "Choose the strongest initial treatment actions.",
+      "guidance": "Contain confirmed exposure, preserve evidence and establish ownership before broad remediation.",
+      "evidenceRefs": [
+        "ev-scan",
+        "ev-data",
+        "ev-owner"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "Restrict the exposed management interface to approved administrative paths."
+        },
+        {
+          "id": "b",
+          "label": "Confirm the data owner and complete sensitivity classification."
+        },
+        {
+          "id": "c",
+          "label": "Delete the workload immediately without preserving evidence."
+        },
+        {
+          "id": "d",
+          "label": "Assign an asset owner and reconcile it to the inventory."
+        },
+        {
+          "id": "e",
+          "label": "Leave the public port open until the next monthly scan."
+        }
+      ],
+      "answerKey": [
+        "a",
+        "b",
+        "d"
+      ],
+      "rationale": "Reduce the exposed attack surface, determine data sensitivity and establish ownership. Avoid destructive actions that could disrupt service or destroy evidence."
+    },
+    {
+      "id": "asset-comms-1",
+      "title": "Request ownership and remediation",
+      "workspace": "inbox",
+      "type": "written",
+      "skill": "communication",
+      "maxPoints": 30,
+      "prompt": "Write a short update to Platform Engineering and Data Governance. State what is confirmed, what remains unknown, the immediate exposure reduction and the ownership actions required.",
+      "guidance": "Use evidence-based language. Do not assert a confirmed breach or specific regulated-data category without validation.",
+      "evidenceRefs": [
+        "ev-discovery",
+        "ev-data",
+        "ev-scan",
+        "ev-owner"
+      ],
+      "criteria": [
+        {
+          "id": "facts",
+          "label": "Separates confirmed facts from assumptions",
+          "keywords": [
+            "confirmed",
+            "unknown",
+            "not yet confirmed",
+            "evidence",
+            "unclassified"
+          ],
+          "points": 8
+        },
+        {
+          "id": "exposure",
+          "label": "Identifies the exposed management service and risk",
+          "keywords": [
+            "management",
+            "public",
+            "exposed",
+            "patch",
+            "restrict"
+          ],
+          "points": 8
+        },
+        {
+          "id": "ownership",
+          "label": "Requests asset and data owner assignment",
+          "keywords": [
+            "owner",
+            "ownership",
+            "handover",
+            "inventory",
+            "data owner"
+          ],
+          "points": 7
+        },
+        {
+          "id": "action",
+          "label": "Gives specific next steps",
+          "keywords": [
+            "classify",
+            "remediate",
+            "review",
+            "deadline",
+            "validate"
+          ],
+          "points": 7
+        }
+      ],
+      "rationale": "Good communication states what is known, avoids overstating data impact and gives named teams concrete actions."
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+{
+  "slug": "recovery-business-continuity",
+  "title": "Restore with Confidence",
+  "pillar": "Recovery & Business Continuity",
+  "function": "RECOVER",
+  "level": "Intermediate",
+  "minutes": 35,
+  "summary": "A critical service has been isolated after a ransomware simulation; the recovery team must validate backups, restoration integrity and business readiness.",
+  "briefing": "At Pinecrest Manufacturing, a fictional business, a ransomware tabletop exercise has moved into recovery. A critical scheduling service is isolated. The latest backup completed overnight, but the restore test is older and the recovery time objective may be at risk. Assess the evidence, classify recovery risks and coordinate a safe restoration decision.",
+  "objectives": [
+    "Evaluate backup freshness, integrity and restore evidence.",
+    "Prioritise recovery decisions against business impact and recovery objectives.",
+    "Communicate restoration gates, ownership and lessons learned."
+  ],
+  "evidence": [
+    {
+      "id": "ev-backup",
+      "title": "Backup Job and Catalogue Report",
+      "type": "Backup report",
+      "file": "backup-report.md",
+      "date": "2026-11-27",
+      "source": "Infrastructure Operations",
+      "description": "Backup completion, scope and immutability status."
+    },
+    {
+      "id": "ev-restore",
+      "title": "Last Restore Test Record",
+      "type": "Recovery test",
+      "file": "restore-test.md",
+      "date": "2026-10-30",
+      "source": "Business Continuity",
+      "description": "Restore validation, integrity checks and observed duration."
+    },
+    {
+      "id": "ev-bia",
+      "title": "Business Impact and Recovery Targets",
+      "type": "BIA",
+      "file": "business-impact.md",
+      "date": "2026-07-15",
+      "source": "Business Continuity",
+      "description": "Criticality, RTO and RPO targets for the scheduling service."
+    },
+    {
+      "id": "ev-isolation",
+      "title": "Isolation and Readiness Checklist",
+      "type": "Response record",
+      "file": "isolation-checklist.md",
+      "date": "2026-11-27",
+      "source": "Incident Response",
+      "description": "Isolation status and restoration prerequisites."
+    }
+  ],
+  "messages": [
+    {
+      "id": "msg-ops",
+      "from": "Jules Turner · Infrastructure Lead",
+      "role": "Technical stakeholder",
+      "time": "16:03",
+      "subject": "Backup restore readiness",
+      "body": "The latest backup job completed, but the last full restore test was four weeks ago. Which validation gates should be completed before reconnecting the service?"
+    },
+    {
+      "id": "msg-business",
+      "from": "Priya Nair · Operations Director",
+      "role": "Business stakeholder",
+      "time": "16:12",
+      "subject": "RTO risk",
+      "body": "The scheduling service supports the next production shift. The current interruption may exceed the target. Please provide a recovery option and any residual risk."
+    },
+    {
+      "id": "msg-audit",
+      "from": "Eli Morgan · Security Assurance",
+      "role": "Assurance stakeholder",
+      "time": "16:21",
+      "subject": "Recovery evidence and lessons learned",
+      "body": "Please retain recovery test evidence, approval, integrity checks and a post-exercise action list."
+    }
+  ],
+  "findingItems": [
+    {
+      "id": "finding-backup",
+      "label": "Latest backup completed but restore not recently tested",
+      "detail": "The backup is present and immutable, but the last full restore test is four weeks old.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    },
+    {
+      "id": "finding-rto",
+      "label": "Recovery duration may exceed the RTO",
+      "detail": "The last restore took longer than the remaining recovery window for the next shift.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    },
+    {
+      "id": "finding-integrity",
+      "label": "Integrity and clean-state checks still required",
+      "detail": "The isolation checklist requires clean-image validation and data integrity checks before reconnecting.",
+      "options": [
+        "Critical",
+        "High",
+        "Medium",
+        "Low",
+        "Not a finding"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "id": "recovery-evidence-1",
+      "title": "Assess backup readiness",
+      "workspace": "evidence",
+      "type": "single_choice",
+      "skill": "evidence",
+      "maxPoints": 15,
+      "prompt": "What does the latest backup report establish on its own?",
+      "guidance": "Distinguish successful job completion from a tested, safe restore.",
+      "evidenceRefs": [
+        "ev-backup",
+        "ev-restore"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "The service is safe to reconnect because a backup completed."
+        },
+        {
+          "id": "b",
+          "label": "A backup completed and is immutable, but restore integrity and recovery time still need validation."
+        },
+        {
+          "id": "c",
+          "label": "The RTO has definitely been met."
+        },
+        {
+          "id": "d",
+          "label": "The backup proves the isolated environment is clean."
+        }
+      ],
+      "answerKey": "b",
+      "rationale": "Backup completion and immutability do not prove recoverability, integrity or that the restored environment is clean."
+    },
+    {
+      "id": "recovery-evidence-2",
+      "title": "Identify restoration evidence",
+      "workspace": "evidence",
+      "type": "multi_select",
+      "skill": "evidence",
+      "maxPoints": 15,
+      "prompt": "Which evidence should inform the restoration decision?",
+      "guidance": "Use the backup, restore test, business impact targets and isolation readiness evidence.",
+      "evidenceRefs": [
+        "ev-backup",
+        "ev-restore",
+        "ev-bia",
+        "ev-isolation"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "Backup completion, scope and immutability report"
+        },
+        {
+          "id": "b",
+          "label": "Last restore test duration and integrity results"
+        },
+        {
+          "id": "c",
+          "label": "Business RTO and RPO targets"
+        },
+        {
+          "id": "d",
+          "label": "Isolation and clean-state checklist"
+        },
+        {
+          "id": "e",
+          "label": "An unrelated workstation wallpaper policy"
+        }
+      ],
+      "answerKey": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "rationale": "A safe recovery decision needs verified backup data, restore evidence, business recovery targets and clean-state prerequisites."
+    },
+    {
+      "id": "recovery-triage-1",
+      "title": "Classify recovery risks",
+      "workspace": "triage",
+      "type": "classification",
+      "skill": "risk",
+      "maxPoints": 20,
+      "prompt": "Classify the recovery findings by urgency and business impact.",
+      "guidance": "Consider service criticality, recovery target exposure and whether the environment is safe to reconnect.",
+      "evidenceRefs": [
+        "ev-backup",
+        "ev-restore",
+        "ev-bia",
+        "ev-isolation"
+      ],
+      "items": [
+        {
+          "id": "finding-backup",
+          "label": "Backup has not been recently restore-tested",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        },
+        {
+          "id": "finding-rto",
+          "label": "Expected recovery may exceed RTO",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        },
+        {
+          "id": "finding-integrity",
+          "label": "Clean-state and integrity gates remain open",
+          "options": [
+            "Critical",
+            "High",
+            "Medium",
+            "Low",
+            "Not a finding"
+          ]
+        }
+      ],
+      "answerKey": {
+        "finding-backup": "High",
+        "finding-rto": "High",
+        "finding-integrity": "Critical"
+      },
+      "rationale": "Reconnect readiness and integrity are gating controls. RTO exposure is high and requires an agreed business workaround and recovery path."
+    },
+    {
+      "id": "recovery-triage-2",
+      "title": "Select safe recovery actions",
+      "workspace": "triage",
+      "type": "multi_select",
+      "skill": "risk",
+      "maxPoints": 20,
+      "prompt": "Which actions form a safe recovery plan?",
+      "guidance": "Validate integrity and clean state, obtain business approval and document any residual RTO risk.",
+      "evidenceRefs": [
+        "ev-backup",
+        "ev-restore",
+        "ev-bia",
+        "ev-isolation"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "label": "Restore into an isolated clean environment and run integrity checks."
+        },
+        {
+          "id": "b",
+          "label": "Confirm backup scope and recovery point against the RPO."
+        },
+        {
+          "id": "c",
+          "label": "Reconnect immediately to meet the shift schedule, skipping validation."
+        },
+        {
+          "id": "d",
+          "label": "Agree a business workaround and obtain accountable approval for residual RTO risk."
+        },
+        {
+          "id": "e",
+          "label": "Delete recovery logs after the service returns."
+        }
+      ],
+      "answerKey": [
+        "a",
+        "b",
+        "d"
+      ],
+      "rationale": "Validate the recovery point and clean state, then coordinate the business decision and document residual risk."
+    },
+    {
+      "id": "recovery-comms-1",
+      "title": "Communicate the recovery decision",
+      "workspace": "inbox",
+      "type": "written",
+      "skill": "communication",
+      "maxPoints": 30,
+      "prompt": "Write a recovery update to Operations and Infrastructure. Explain backup status, open validation gates, RTO implications, approval and post-recovery evidence.",
+      "guidance": "Do not equate backup completion with recoverability. State what must be true before reconnection.",
+      "evidenceRefs": [
+        "ev-backup",
+        "ev-restore",
+        "ev-bia",
+        "ev-isolation"
+      ],
+      "criteria": [
+        {
+          "id": "evidence",
+          "label": "Accurately states backup and restore evidence",
+          "keywords": [
+            "backup",
+            "restore",
+            "test",
+            "integrity",
+            "immutable"
+          ],
+          "points": 8
+        },
+        {
+          "id": "gates",
+          "label": "Identifies clean-state and restoration gates",
+          "keywords": [
+            "clean",
+            "isolated",
+            "validate",
+            "integrity check",
+            "reconnect"
+          ],
+          "points": 8
+        },
+        {
+          "id": "business",
+          "label": "Addresses RTO/RPO and business approval",
+          "keywords": [
+            "rto",
+            "rpo",
+            "workaround",
+            "approval",
+            "business"
+          ],
+          "points": 7
+        },
+        {
+          "id": "assurance",
+          "label": "Requests retained evidence and lessons learned",
+          "keywords": [
+            "evidence",
+            "logs",
+            "lessons",
+            "review",
+            "action"
+          ],
+          "points": 7
+        }
+      ],
+      "rationale": "Recovery communication must balance service restoration with safety, business targets and auditable approval."
+    }
+  ]
+}

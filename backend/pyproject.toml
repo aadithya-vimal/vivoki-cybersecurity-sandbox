@@ -1,0 +1,16 @@
+[project]
+name = "vivoki-assessment-api"
+version = "1.0.0"
+description = "Modular assessment API for the Vivoki Cybersecurity & Compliance sandbox"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]

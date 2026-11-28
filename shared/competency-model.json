@@ -1,0 +1,24 @@
+{
+  "version": "1.0",
+  "competencies": [
+    {
+      "id": "evidence",
+      "name": "Evidence Analysis & Validation",
+      "weight": 30,
+      "description": "Correlate records, cite relevant evidence, separate facts from assumptions and identify missing information."
+    },
+    {
+      "id": "risk",
+      "name": "Security Risk Assessment & Triage",
+      "weight": 40,
+      "description": "Classify severity, prioritise risk and choose proportionate actions based on impact and available evidence."
+    },
+    {
+      "id": "communication",
+      "name": "Compliance & Stakeholder Communication",
+      "weight": 30,
+      "description": "Apply relevant policy, escalate appropriately and communicate clear owners, uncertainty and next steps."
+    }
+  ],
+  "maximumScore": 100
+}
