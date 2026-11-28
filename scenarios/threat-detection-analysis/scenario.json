@@ -5,361 +5,286 @@
   "function": "DETECT",
   "level": "Intermediate",
   "minutes": 35,
-  "summary": "Several low-confidence telemetry events form a suspicious pattern when correlated across identity, endpoint and data-loss alerts.",
-  "briefing": "The monitoring team at Greybridge Logistics has escalated a cluster of events: an unusual sign-in, a new endpoint process and a data-transfer alert. No single alert confirms compromise. Correlate the evidence, classify the findings and recommend what should be investigated or escalated next.",
+  "summary": "A finance analyst's endpoint generates correlated low-confidence signals — 7zip archiving of 847 MB of finance files, two blocked SFTP attempts, an unblocked curl upload to file.io, and immediate archive deletion — forming an 87%-confidence data staging and exfiltration pattern.",
+  "briefing": "You are a Tier 2 detection analyst in the SOC at Northstar Services. A UEBA correlation rule (UEBA-2026-0847) and a DLP alert (DLP-2026-4821) have triggered on Finance Analyst Marcus Chen's workstation (NORTHSTAR-W10-FC227). Chen logged in normally from his home IP with MFA, yet within minutes executed 7z.exe, attempted two SFTP connections, uploaded 847 MB to file.io via curl, and deleted the archive. Correlate the baseline, endpoint, DLP and identity telemetry, assess the signals and prepare an escalation brief.",
   "objectives": [
-    "Correlate multiple telemetry sources and distinguish signal from noise.",
-    "Assess detection confidence and business impact.",
-    "Recommend validation, escalation and communication steps."
+    "Correlate endpoint process execution, DLP telemetry, identity logs and user behaviour baselines.",
+    "Distinguish normal baseline authentication from a high-confidence data staging and exfiltration sequence.",
+    "Recommend immediate containment, forensic preservation and stakeholder communication."
   ],
   "evidence": [
     {
-      "id": "ev-idp",
-      "title": "Identity Provider Alert Bundle",
-      "type": "SIEM alert",
-      "file": "identity-alerts.md",
-      "date": "2026-11-27",
-      "source": "Security Monitoring",
-      "description": "Unusual sign-in and token refresh sequence."
+      "id": "ev-baseline",
+      "title": "User & Entity Behaviour Baseline — m.chen",
+      "type": "UEBA baseline",
+      "file": "baseline.md",
+      "date": "2026-11-21",
+      "source": "UEBA Analytics",
+      "description": "90-day behavioural baseline and peer group comparison for Finance Analyst Marcus Chen (50–200 MB normal SharePoint volume)."
     },
     {
-      "id": "ev-edr",
-      "title": "Endpoint Detection Timeline",
-      "type": "Endpoint telemetry",
+      "id": "ev-endpoint",
+      "title": "Endpoint Detection Timeline — NORTHSTAR-W10-FC227",
+      "type": "EDR telemetry",
       "file": "endpoint-timeline.md",
-      "date": "2026-11-27",
-      "source": "Endpoint Security",
-      "description": "New process and outbound connection metadata."
+      "date": "2026-11-21",
+      "source": "CrowdStrike Falcon EDR",
+      "description": "Chronological process and network log showing 7z.exe archive creation, failed WinSCP SFTP attempts, curl upload to file.io, and immediate deletion."
     },
     {
       "id": "ev-dlp",
-      "title": "Data Transfer Alert",
+      "title": "DLP Alert Summary — DLP-2026-4821",
       "type": "DLP alert",
       "file": "data-transfer.md",
-      "date": "2026-11-27",
-      "source": "Data Protection",
-      "description": "Unusual outbound volume from a restricted repository."
+      "date": "2026-11-21",
+      "source": "Data Loss Prevention",
+      "description": "Alert-only DLP event recording an 847 MB encrypted archive upload (Q3_finance_archive.7z) to file.io."
     },
     {
-      "id": "ev-baseline",
-      "title": "User and Host Baseline",
-      "type": "Baseline",
-      "file": "baseline.md",
-      "date": "2026-11-20",
-      "source": "Security Analytics",
-      "description": "Known device, usual login pattern and role context."
+      "id": "ev-siem",
+      "title": "SIEM Correlation Alert — UEBA-2026-0847",
+      "type": "SIEM correlation",
+      "file": "identity-alerts.md",
+      "date": "2026-11-21",
+      "source": "SIEM / Identity Monitoring",
+      "description": "87%-confidence correlation alert combining 5 staging/transfer signals alongside normal morning VPN and workstation authentication."
     }
   ],
   "messages": [
     {
       "id": "msg-soc",
-      "from": "Eli Morgan · SOC Lead",
-      "role": "Operations stakeholder",
-      "time": "11:05",
-      "subject": "Alert cluster requires validation",
-      "body": "The correlation rule grouped three alerts, but confidence is not yet high. Please explain what is corroborated and what remains a hypothesis."
+      "from": "Avery Kim · SOC Lead",
+      "role": "Security operations stakeholder",
+      "time": "09:42",
+      "subject": "UEBA-2026-0847 escalation assessment",
+      "body": "UEBA just fired a HIGH alert for m.chen. This one looks different from our usual false positives. What does the endpoint telemetry show, and do we have enough corroborated evidence to escalate to Incident Response?"
     },
     {
-      "id": "msg-owner",
-      "from": "Nadia Flores · Data Owner",
-      "role": "Business stakeholder",
-      "time": "11:16",
-      "subject": "Transfer activity context",
-      "body": "The data team did not schedule a bulk export today. Please let us know what context you need before we approve any containment."
+      "id": "msg-hr",
+      "from": "Sandra Voss · HR Director",
+      "role": "Governance stakeholder",
+      "time": "10:05",
+      "subject": "Grounds for administrative leave — m.chen",
+      "body": "Legal is asking if we have sufficient grounds to place Marcus Chen on administrative leave while we investigate. What evidence do we have, what can't we confirm yet, and how confident are we?"
     },
     {
-      "id": "msg-platform",
-      "from": "Samir Rao · Endpoint Engineering",
-      "role": "Technical stakeholder",
-      "time": "11:28",
-      "subject": "Endpoint response options",
-      "body": "We can isolate the host, but it will interrupt a scheduled reporting job. Please provide the evidence threshold and the next validation steps."
+      "id": "msg-dlp",
+      "from": "DLP Operations Team",
+      "role": "Automated + Analyst Note",
+      "time": "09:22",
+      "subject": "DLP-2026-4821 manual review required",
+      "body": "DLP-2026-4821 auto-alert triggered for an 847 MB upload to file.io. Our legacy alert-only policy meant we didn't block the transfer, and the archive was encrypted. Should this be escalated and should we change the file.io policy?"
     }
   ],
   "findingItems": [
     {
-      "id": "finding-login",
-      "label": "Unusual sign-in followed by token refresh",
-      "detail": "Sign-in came from a new region and device; a token refresh followed shortly afterward.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
-    },
-    {
-      "id": "finding-process",
-      "label": "New process initiated outbound connection",
-      "detail": "Endpoint telemetry shows a process not present in the baseline initiating an external connection.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
+      "id": "finding-archive",
+      "label": "Encrypted 847 MB finance archive created with 7z.exe",
+      "detail": "At 09:12 UTC, m.chen ran a non-standard 7z.exe binary from Downloads to compress 847 MB of Finance Q3 documents into Q3_finance_archive.7z — 9.7x the Finance peer median daily transfer.",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
     },
     {
       "id": "finding-transfer",
-      "label": "Unscheduled bulk transfer from restricted repository",
-      "detail": "DLP records an outbound volume materially above the user baseline; destination context is incomplete.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
+      "label": "Unblocked 847 MB curl upload to ephemeral file.io",
+      "detail": "After two blocked WinSCP SFTP attempts, m.chen uploaded the 847 MB encrypted archive to file.io via curl.exe at 09:17 UTC under a legacy alert-only DLP rule.",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+    },
+    {
+      "id": "finding-delete",
+      "label": "Immediate forced deletion of staged archive after upload",
+      "detail": "At 09:19 UTC, two minutes after upload completion, cmd.exe executed 'del /f /q Q3_finance_archive.7z', destroying local evidence of archive contents.",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
     }
   ],
   "tasks": [
     {
-      "id": "detect-evidence-1",
-      "title": "Identify the strongest correlation",
+      "id": "tda-evidence-1",
+      "title": "Synthesise the correlated evidence",
       "workspace": "evidence",
       "type": "single_choice",
       "skill": "evidence",
       "maxPoints": 15,
-      "prompt": "Which observation most strongly supports investigating the events as one potential incident?",
-      "guidance": "Look for temporal and behavioural correlation across independent telemetry sources.",
-      "evidenceRefs": [
-        "ev-idp",
-        "ev-edr",
-        "ev-dlp",
-        "ev-baseline"
-      ],
+      "prompt": "What does the combined baseline, endpoint, DLP and identity evidence most strongly suggest?",
+      "guidance": "Weigh what is confirmed across multiple telemetry sources while noting the limitation caused by archive encryption and deletion.",
+      "evidenceRefs": ["ev-baseline", "ev-endpoint", "ev-dlp", "ev-siem"],
       "options": [
         {
           "id": "a",
-          "label": "All alerts were generated by the same SIEM platform."
+          "label": "External attacker compromise via stolen credentials, because Chen's morning VPN authentication bypassed MFA."
         },
         {
           "id": "b",
-          "label": "An unusual sign-in is followed by a new endpoint process and an unscheduled data transfer."
+          "label": "Intentional staging and external transfer of finance data from Chen's legitimate session, though archive encryption and deletion prevent direct content verification."
         },
         {
           "id": "c",
-          "label": "The employee has a reporting job."
+          "label": "Routine SharePoint synchronisation within Chen's normal 90-day baseline, triggered by an overly sensitive DLP filename rule."
         },
         {
           "id": "d",
-          "label": "The endpoint agent updated earlier in the week."
+          "label": "Confirmed ransomware encryption on NORTHSTAR-W10-FC227 attempting to exfiltrate files over USB."
         }
       ],
       "answerKey": "b",
-      "rationale": "The sequence across identity, endpoint and DLP sources creates a coherent hypothesis that warrants validation."
+      "rationale": "Identity logs show normal home-IP VPN login with MFA, ruling out obvious remote credential takeover. Across 7 minutes, Chen staged 847 MB of Finance files with 7z.exe, pivoted from blocked SFTP to curl/file.io, and deleted the archive. Encryption and deletion prevent confirming exact file contents, making (b) the most accurate evidence-led conclusion."
     },
     {
-      "id": "detect-evidence-2",
-      "title": "Separate signal from assumptions",
+      "id": "tda-evidence-2",
+      "title": "Identify the strongest evidence of data staging",
       "workspace": "evidence",
       "type": "multi_select",
       "skill": "evidence",
       "maxPoints": 15,
-      "prompt": "Which facts are directly supported by the evidence? Select all that apply.",
-      "guidance": "Avoid turning an alert or anomaly into an unproven conclusion.",
-      "evidenceRefs": [
-        "ev-idp",
-        "ev-edr",
-        "ev-dlp",
-        "ev-baseline"
-      ],
+      "prompt": "Which telemetry events constitute direct evidence of deliberate data staging and exfiltration? Select all that apply.",
+      "guidance": "Separate anomalous staging, transfer and cleanup actions from baseline authentication events.",
+      "evidenceRefs": ["ev-endpoint", "ev-dlp", "ev-siem"],
       "options": [
         {
           "id": "a",
-          "label": "The sign-in used a new device and region."
+          "label": "09:12 UTC execution of 7z.exe creating an 847 MB encrypted archive (Q3_finance_archive.7z) from the Finance share."
         },
         {
           "id": "b",
-          "label": "The endpoint process is absent from the supplied baseline."
+          "label": "09:14–09:15 UTC two failed WinSCP SFTP connection attempts to external IP 198.51.100.44:22."
         },
         {
           "id": "c",
-          "label": "The outbound volume exceeded the user baseline."
+          "label": "09:17 UTC curl.exe HTTP POST uploading 847 MB to https://file.io."
         },
         {
           "id": "d",
-          "label": "The employee intentionally stole customer data."
+          "label": "09:19 UTC forced command-line deletion ('del /f /q Q3_finance_archive.7z') immediately after upload."
         },
         {
           "id": "e",
-          "label": "The destination has been conclusively identified as malicious."
+          "label": "08:44 UTC VPN authentication from known home IP 86.44.192.14 with MFA pass."
         }
       ],
-      "answerKey": [
-        "a",
-        "b",
-        "c"
-      ],
-      "rationale": "The telemetry establishes anomalies, not intent or malicious destination attribution. Those require further validation."
+      "answerKey": ["a", "b", "c", "d"],
+      "rationale": "Compressing 847 MB of finance files, probing external SFTP twice, pivoting to curl/file.io, and immediately force-deleting the archive together establish deliberate staging and exfiltration. The 08:44 UTC VPN login from Chen's home IP matches his normal 90-day baseline."
     },
     {
-      "id": "detect-triage-1",
-      "title": "Classify detection findings",
+      "id": "tda-triage-1",
+      "title": "Classify each detection signal",
       "workspace": "triage",
       "type": "classification",
       "skill": "risk",
       "maxPoints": 20,
-      "prompt": "Assign a severity to each finding based on current evidence and confidence.",
-      "guidance": "Use a high priority for a correlated pattern involving restricted data, while retaining uncertainty where attribution is incomplete.",
-      "evidenceRefs": [
-        "ev-idp",
-        "ev-edr",
-        "ev-dlp"
-      ],
+      "prompt": "Classify the risk severity of each detection signal observed in the 09:12–09:19 UTC sequence.",
+      "guidance": "Consider whether each signal represents a completed external data loss event or a high-risk staging, evasion or anti-forensic indicator.",
+      "evidenceRefs": ["ev-endpoint", "ev-dlp", "ev-siem", "ev-baseline"],
       "items": [
         {
-          "id": "finding-login",
-          "label": "Unusual sign-in and token refresh",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
-        },
-        {
-          "id": "finding-process",
-          "label": "New process with outbound connection",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
+          "id": "finding-archive",
+          "label": "Encrypted 847 MB finance archive created with 7z.exe",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
         },
         {
           "id": "finding-transfer",
-          "label": "Unscheduled restricted-data transfer",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
+          "label": "Unblocked 847 MB curl upload to ephemeral file.io",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+        },
+        {
+          "id": "finding-delete",
+          "label": "Immediate forced deletion of staged archive after upload",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
+        },
+        {
+          "id": "finding-failed-sftp",
+          "label": "Two blocked WinSCP SFTP attempts to external IP 198.51.100.44:22",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
         }
       ],
       "answerKey": {
-        "finding-login": "High",
-        "finding-process": "High",
-        "finding-transfer": "Critical"
+        "finding-archive": "High",
+        "finding-transfer": "Critical",
+        "finding-delete": "High",
+        "finding-failed-sftp": "High"
       },
-      "rationale": "The data-transfer alert has the highest potential impact because restricted data is involved. The other events are high-priority corroborating signals."
+      "rationale": "The completed 847 MB upload to an ephemeral external service (file.io) is Critical because sensitive finance data has left corporate control. The anomalous encrypted 7z staging, repeated SFTP exfiltration attempts showing intent to bypass controls, and post-transfer deletion destroying evidence are each High."
     },
     {
-      "id": "detect-triage-2",
-      "title": "Select next validation steps",
+      "id": "tda-triage-2",
+      "title": "Select immediate response actions",
       "workspace": "triage",
       "type": "multi_select",
       "skill": "risk",
       "maxPoints": 20,
-      "prompt": "Which actions are the best next steps before making a definitive attribution?",
-      "guidance": "Preserve telemetry, validate with the user/data owner and assess containment proportionately.",
-      "evidenceRefs": [
-        "ev-idp",
-        "ev-edr",
-        "ev-dlp"
-      ],
+      "prompt": "Which immediate response and containment actions should be executed? Select all appropriate actions.",
+      "guidance": "Prioritise incident escalation, forensic evidence preservation, closing the DLP bypass, and containing account access while avoiding premature dismissal.",
+      "evidenceRefs": ["ev-endpoint", "ev-dlp", "ev-siem"],
       "options": [
         {
           "id": "a",
-          "label": "Preserve identity, endpoint and DLP telemetry with timestamps."
+          "label": "Escalate UEBA-2026-0847 and DLP-2026-4821 to Incident Response as a suspected data exfiltration incident."
         },
         {
           "id": "b",
-          "label": "Validate sign-in and transfer context with the user and data owner."
+          "label": "Preserve a forensic image and volatile telemetry of NORTHSTAR-W10-FC227 before wiping or re-imaging."
         },
         {
           "id": "c",
-          "label": "Declare confirmed insider theft based on alert volume alone."
+          "label": "Notify the DLP team to immediately change file.io (and ephemeral upload sites) from alert-only to blocked."
         },
         {
           "id": "d",
-          "label": "Assess host isolation impact and prepare a controlled response."
+          "label": "Review Chen's access to Finance shares and SAP, and audit recent file server reads to bound exposure."
         },
         {
           "id": "e",
-          "label": "Disable detection rules to reduce alert noise."
+          "label": "Suspend Chen's corporate and VPN access pending investigation (coordinated with HR/Legal)."
+        },
+        {
+          "id": "f",
+          "label": "Close the alerts as normal activity because Chen logged in from his known home IP and passed his Q3 access review."
         }
       ],
-      "answerKey": [
-        "a",
-        "b",
-        "d"
-      ],
-      "rationale": "Good detection practice preserves evidence, validates context and prepares proportionate action without overstating the evidence."
+      "answerKey": ["a", "b", "c", "d", "e"],
+      "rationale": "All five actions (a–e) are required: escalating to IR, preserving the endpoint forensic image (critical since the archive was deleted and NTFS/MFT or share logs may help reconstruct files), closing the file.io DLP gap, auditing Finance share access, and suspending Chen's account with HR/Legal coordination. Closing the alert (f) ignores clear exfiltration evidence."
     },
     {
-      "id": "detect-comms-1",
-      "title": "Escalate the alert cluster",
+      "id": "tda-comms-1",
+      "title": "Brief the SOC Lead and HR Director",
       "workspace": "inbox",
       "type": "written",
       "skill": "communication",
       "maxPoints": 30,
-      "prompt": "Write a SOC escalation note that separates confirmed observations from hypotheses, states the potential impact and requests the next validation actions.",
-      "guidance": "Mention cross-source correlation, restricted data, uncertainty, evidence preservation and a named next step.",
-      "evidenceRefs": [
-        "ev-idp",
-        "ev-edr",
-        "ev-dlp",
-        "ev-baseline"
-      ],
+      "prompt": "Write a concise incident escalation brief (4–6 sentences) for Avery Kim (SOC Lead) and Sandra Voss (HR Director) documenting the correlated staging pattern, transfer volume, deletion behaviour, confidence level, escalation to IR, and evidence preservation needs.",
+      "guidance": "State clearly what telemetry confirms (87% UEBA confidence, 847 MB upload, deletion) and what remains unverified due to archive encryption, while recommending IR escalation and endpoint preservation.",
+      "evidenceRefs": ["ev-baseline", "ev-endpoint", "ev-dlp", "ev-siem"],
       "criteria": [
         {
-          "id": "correlation",
-          "label": "Explains cross-source correlation",
-          "keywords": [
-            "identity",
-            "endpoint",
-            "dlp",
-            "correlat",
-            "sequence"
-          ],
-          "points": 8
+          "id": "staging-pattern",
+          "label": "Describes the correlated staging and exfiltration pattern (7z archive, blocked SFTP, curl to file.io, 87% confidence)",
+          "keywords": ["staging", "7z", "SFTP", "file.io", "curl", "87%", "correlated", "pattern"],
+          "points": 6
         },
         {
-          "id": "facts",
-          "label": "Separates facts from attribution",
-          "keywords": [
-            "observed",
-            "confirmed",
-            "hypothesis",
-            "not confirmed",
-            "unknown"
-          ],
-          "points": 8
+          "id": "volume",
+          "label": "States the transfer volume (847 MB) and deviation from baseline",
+          "keywords": ["847", "MB", "volume", "baseline", "finance", "Q3"],
+          "points": 6
         },
         {
-          "id": "impact",
-          "label": "States potential restricted-data impact",
-          "keywords": [
-            "restricted",
-            "data",
-            "transfer",
-            "impact",
-            "exposure"
-          ],
-          "points": 7
+          "id": "deletion",
+          "label": "Notes the post-transfer archive deletion and encryption limiting content verification",
+          "keywords": ["delete", "deleted", "deletion", "del", "encrypted", "cannot inspect", "content"],
+          "points": 6
         },
         {
-          "id": "next",
-          "label": "Requests preservation and validation actions",
-          "keywords": [
-            "preserve",
-            "validate",
-            "user",
-            "owner",
-            "isolate"
-          ],
-          "points": 7
+          "id": "escalation",
+          "label": "Recommends immediate escalation to Incident Response (and account/DLP containment)",
+          "keywords": ["escalate", "Incident Response", "IR", "suspend", "contain", "block"],
+          "points": 6
+        },
+        {
+          "id": "preservation",
+          "label": "Specifies endpoint forensic image and log preservation needs",
+          "keywords": ["preserve", "preservation", "forensic", "image", "NORTHSTAR-W10-FC227", "evidence"],
+          "points": 6
         }
       ],
-      "rationale": "An effective escalation is evidence-led, communicates uncertainty honestly and makes the next actions clear."
+      "rationale": "Strong SOC-to-HR/Legal communication translates correlated telemetry into clear facts, states confidence transparently, separates confirmed actions from unverified archive contents, and ensures forensic preservation before confrontation."
     }
   ]
 }
