@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, FileSearch, Inbox, Lock, Send, ShieldAlert, ShieldCheck, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FileSearch, Inbox, Send, ShieldAlert, ShieldCheck, X } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { SignalLoader } from "@/components/ui/signal-loader";
+import { SubmitModal } from "@/components/ui/submit-modal";
 import { EvidenceVault } from "@/features/evidence/evidence-vault";
 import { TriageWorkspace } from "@/features/triage/triage-workspace";
 import { StakeholderInbox } from "@/features/inbox/stakeholder-inbox";
@@ -33,6 +34,9 @@ export function AssessmentRunner({ attemptId }: { attemptId: string }) {
   const [activeMessage, setActiveMessage] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [integrityEvents, setIntegrityEvents] = useState(0);
   const pendingSaves = useRef<Map<string, Promise<boolean>>>(new Map());
 
   useEffect(() => {
@@ -48,11 +52,36 @@ export function AssessmentRunner({ attemptId }: { attemptId: string }) {
     return () => { alive = false; };
   }, [attemptId, router]);
 
+  useEffect(() => {
+    if (!attempt) return;
+    const recordAudit = async (type: string, payload: object = {}) => {
+      setIntegrityEvents((n) => n + 1);
+      try {
+        await apiFetch(`attempts/${attemptId}/audit`, {
+          method: "POST",
+          body: JSON.stringify({ eventType: type, payload: { ...payload, timestamp: new Date().toISOString() } }),
+        });
+      } catch {}
+    };
+    const onVisChange = () => void recordAudit(document.hidden ? "tab_hidden" : "tab_visible");
+    const onBlur = () => void recordAudit("window_blur");
+    const onFocus = () => void recordAudit("window_focus");
+    document.addEventListener("visibilitychange", onVisChange);
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onFocus);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisChange);
+      window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focus", onFocus);
+    };
+  }, [attempt, attemptId]);
+
   const tasks = attempt?.scenario.tasks || [];
   const currentTask = tasks[taskIndex];
   const currentAnswer = currentTask ? answers[currentTask.id] : undefined;
   const evidenceById = useMemo(() => new Map((attempt?.scenario.evidence || []).map((item) => [item.id, item])), [attempt]);
   const answeredCount = tasks.filter((task) => isAnswered(answers[task.id])).length;
+  const unansweredTasks = tasks.filter((t) => !isAnswered(answers[t.id])).map((t) => ({ id: t.id, title: t.title }));
 
   const track = useCallback(async (actionType: string, targetId?: string, payload: Record<string, unknown> = {}) => {
     await apiFetch(`attempts/${attemptId}/actions`, {
@@ -62,14 +91,17 @@ export function AssessmentRunner({ attemptId }: { attemptId: string }) {
 
   async function saveAnswer(task: AssessmentTask, answer: unknown) {
     setAnswers((previous) => ({ ...previous, [task.id]: answer }));
+    setSaveStatus("saving");
     const previousWrite = pendingSaves.current.get(task.id) || Promise.resolve(true);
     const write = previousWrite.then(async () => {
       try {
         await track("answer_saved", task.id, { answer });
         setError("");
+        setSaveStatus("saved");
         return true;
       } catch (caught) {
         setError(caught instanceof Error ? caught.message : "Answer could not be saved.");
+        setSaveStatus("error");
         return false;
       }
     });
@@ -97,6 +129,7 @@ export function AssessmentRunner({ attemptId }: { attemptId: string }) {
       const pendingResults = await Promise.all(Array.from(pendingSaves.current.values()));
       if (pendingResults.some((saved) => !saved)) {
         setError("One or more answers could not be saved. Please retry before submitting.");
+        setShowSubmitModal(false);
         setBusy(false);
         return;
       }
@@ -104,6 +137,7 @@ export function AssessmentRunner({ attemptId }: { attemptId: string }) {
       router.push(`/results/${attemptId}`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Submission failed.");
+      setShowSubmitModal(false);
       setBusy(false);
     }
   }
@@ -145,7 +179,15 @@ export function AssessmentRunner({ attemptId }: { attemptId: string }) {
           <button className={workspace === "triage" ? "selected" : ""} onClick={() => { setWorkspace("triage"); void track("triage_opened", currentTask.id); }}><ShieldAlert size={15} /> Triage workspace</button>
           <button className={workspace === "inbox" ? "selected" : ""} onClick={() => setWorkspace("inbox")}><Inbox size={15} /> Stakeholder inbox <span>{attempt.scenario.messages.length}</span></button>
         </div>
-        <div className="runner-secure"><Lock size={12} /> Session autosaves</div>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <div className={`save-status ${saveStatus === "saving" ? "saving" : saveStatus === "saved" ? "saved" : saveStatus === "error" ? "error" : ""}`}>
+            {saveStatus === "saving" && <><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "var(--amber)", animation: "pulse 1s infinite" }} />Saving…</>}
+            {saveStatus === "saved" && <><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "var(--emerald)" }} />Saved</>}
+            {saveStatus === "error" && <><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "var(--coral)" }} />Save failed</>}
+            {saveStatus === "idle" && <><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: "var(--accent)" }} />Session autosaves</>}
+          </div>
+          {integrityEvents > 0 && <div style={{ fontSize: 9, color: "var(--muted)" }}>{integrityEvents} integrity event{integrityEvents !== 1 ? "s" : ""} recorded</div>}
+        </div>
       </div>
 
       <div className="runner-grid">
@@ -222,11 +264,20 @@ export function AssessmentRunner({ attemptId }: { attemptId: string }) {
         <div className="runner-bottom-actions">
           <button className="button button-secondary" onClick={() => changeTask(Math.max(taskIndex - 1, 0))} disabled={taskIndex === 0}><ArrowLeft size={15} /> Previous</button>
           <button className="button button-secondary" onClick={() => changeTask(Math.min(taskIndex + 1, tasks.length - 1))} disabled={taskIndex === tasks.length - 1}>Next task <ArrowRight size={15} /></button>
-          <button className="button button-primary" onClick={() => void submitAssessment()} disabled={busy}>{busy ? "Submitting…" : "Submit assessment"}<Send size={15} /></button>
+          <button className="button button-primary" onClick={() => setShowSubmitModal(true)} disabled={busy}>{busy ? "Submitting…" : "Submit assessment"}<Send size={15} /></button>
         </div>
       </div>
       {error && <div className="inline-error"><X size={14} /> {error}</div>}
       <div className="runner-honesty-note"><ShieldCheck size={13} /> Written responses are evaluated using a transparent keyword rubric and marked for human review.</div>
+
+      <SubmitModal
+        open={showSubmitModal}
+        unansweredTasks={unansweredTasks}
+        onReturn={() => setShowSubmitModal(false)}
+        onSubmit={() => void submitAssessment()}
+        onClose={() => setShowSubmitModal(false)}
+        busy={busy}
+      />
     </motion.div>
   );
 }
