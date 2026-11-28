@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { Activity, ArrowUpRight, BookOpen, ChevronDown, CircleHelp, ClipboardList, LayoutDashboard, LogOut, ShieldCheck } from "lucide-react";
+import { Activity, ArrowUpRight, BookOpen, ChevronDown, CircleHelp, ClipboardList, LayoutDashboard, LogOut, Settings, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { initials } from "@/lib/api";
@@ -14,6 +14,7 @@ const navigation = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/assessments", label: "Assessments", icon: ClipboardList },
   { href: "/documentation", label: "Evaluator guide", icon: BookOpen },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function PlatformShell({ children }: { children: React.ReactNode }) {
