@@ -5,362 +5,276 @@
   "function": "RECOVER",
   "level": "Intermediate",
   "minutes": 35,
-  "summary": "A critical service has been isolated after a ransomware simulation; the recovery team must validate backups, restoration integrity and business readiness.",
-  "briefing": "At Pinecrest Manufacturing, a fictional business, a ransomware tabletop exercise has moved into recovery. A critical scheduling service is isolated. The latest backup completed overnight, but the restore test is older and the recovery time objective may be at risk. Assess the evidence, classify recovery risks and coordinate a safe restoration decision.",
+  "summary": "Following network isolation of SAP CRM after ransomware encryption of 847 attachment files, the recovery team must balance a 36-hour RPO breach, contaminated incremental backups and £12,000/hour outage costs to coordinate a safe restoration decision.",
+  "briefing": "You are coordinating service recovery at Northstar Services after SAP CRM (crm-prod-01.northstar.int) was isolated following detection of 847 .locked files. As a Tier 1 system costing £12,000/hour in blocked billing, pressure to restore immediately is intense. However, the last confirmed clean full backup is ~36 hours old (exceeding the 1-hour RPO and requiring CFO sign-off), the 01:00Z incremental backup overlaps incident artifacts, and the forensic memory dump is still pending. Assess the backup and business impact evidence, classify recovery risks, sequence the restoration safely and brief stakeholders.",
   "objectives": [
-    "Evaluate backup freshness, integrity and restore evidence.",
-    "Prioritise recovery decisions against business impact and recovery objectives.",
-    "Communicate restoration gates, ownership and lessons learned."
+    "Evaluate backup integrity, clean restore points, forensic dependencies and business impact tolerances.",
+    "Classify recovery risks including RPO breach, potential backup contamination and SLA financial penalties.",
+    "Coordinate a safe restoration sequence with explicit CFO authorisation and clear stakeholder timelines."
   ],
   "evidence": [
     {
       "id": "ev-backup",
-      "title": "Backup Job and Catalogue Report",
+      "title": "Backup Integrity Report — Post-Isolation Assessment",
       "type": "Backup report",
       "file": "backup-report.md",
-      "date": "2026-11-27",
-      "source": "Infrastructure Operations",
-      "description": "Backup completion, scope and immutability status."
-    },
-    {
-      "id": "ev-restore",
-      "title": "Last Restore Test Record",
-      "type": "Recovery test",
-      "file": "restore-test.md",
-      "date": "2026-10-30",
-      "source": "Business Continuity",
-      "description": "Restore validation, integrity checks and observed duration."
+      "date": "2026-11-23",
+      "source": "Infrastructure Recovery & Backup Engineering",
+      "description": "Azure Blob backup inventory showing 2026-11-21T02:00Z clean full backup, 68-day-old restore drill, and artifact anomaly in the 2026-11-22T01:00Z incremental."
     },
     {
       "id": "ev-bia",
-      "title": "Business Impact and Recovery Targets",
-      "type": "BIA",
+      "title": "Business Impact Assessment — SAP CRM Outage",
+      "type": "Business impact",
       "file": "business-impact.md",
-      "date": "2026-07-15",
-      "source": "Business Continuity",
-      "description": "Criticality, RTO and RPO targets for the scheduling service."
+      "date": "2026-11-23",
+      "source": "Operations & Commercial Systems",
+      "description": "Tier 1 criticality metrics: £12,000/hr impact, 4h RTO, 1h RPO, 99.5% SLA penalty at T+6h, 48h manual workaround limit, and CFO sign-off rule for >4h data loss."
     },
     {
-      "id": "ev-isolation",
-      "title": "Isolation and Readiness Checklist",
-      "type": "Response record",
+      "id": "ev-checklist",
+      "title": "Incident Isolation & Pre-Recovery Checklist",
+      "type": "Containment checklist",
       "file": "isolation-checklist.md",
-      "date": "2026-11-27",
-      "source": "Incident Response",
-      "description": "Isolation status and restoration prerequisites."
+      "date": "2026-11-22",
+      "source": "Security Operations / Infrastructure",
+      "description": "Containment status showing VLAN isolation complete, 847 .locked attachment files, pending memory dump, and pending CFO authorisation."
+    },
+    {
+      "id": "ev-restore",
+      "title": "Recovery Readiness Assessment & Restore Plan",
+      "type": "Restore plan",
+      "file": "restore-test.md",
+      "date": "2026-11-23",
+      "source": "Cloud Infrastructure & DR Team",
+      "description": "Clean-room restore plan estimating 4h 30m restoration from SHA-256 verified clean backup with Azure Key Vault access, excluding contaminated incrementals."
     }
   ],
   "messages": [
     {
+      "id": "msg-cfo",
+      "from": "Nadia Patel · CFO",
+      "role": "Executive stakeholder",
+      "time": "10:12",
+      "subject": "Data loss & financial impact before recovery sign-off",
+      "body": "I need to understand the exact data loss before I can authorise recovery. What are we losing if we roll back, and what's the financial impact of delaying further versus restoring now?"
+    },
+    {
       "id": "msg-ops",
-      "from": "Jules Turner · Infrastructure Lead",
-      "role": "Technical stakeholder",
-      "time": "16:03",
-      "subject": "Backup restore readiness",
-      "body": "The latest backup job completed, but the last full restore test was four weeks ago. Which validation gates should be completed before reconnecting the service?"
+      "from": "Tom Bridges · Operations Manager",
+      "role": "Operations stakeholder",
+      "time": "10:25",
+      "subject": "CRM restoration ETA for support teams",
+      "body": "The support team is at capacity on paper-based manual workarounds. When can I tell my team we'll be back online? They need a realistic restoration time."
     },
     {
-      "id": "msg-business",
-      "from": "Priya Nair · Operations Director",
-      "role": "Business stakeholder",
-      "time": "16:12",
-      "subject": "RTO risk",
-      "body": "The scheduling service supports the next production shift. The current interruption may exceed the target. Please provide a recovery option and any residual risk."
-    },
-    {
-      "id": "msg-audit",
-      "from": "Eli Morgan · Security Assurance",
-      "role": "Assurance stakeholder",
-      "time": "16:21",
-      "subject": "Recovery evidence and lessons learned",
-      "body": "Please retain recovery test evidence, approval, integrity checks and a post-exercise action list."
+      "id": "msg-ciso",
+      "from": "James Okafor · CISO",
+      "role": "Security stakeholder",
+      "time": "10:34",
+      "subject": "Confirming backup cleanliness prior to cutover",
+      "body": "Before we restore SAP CRM, I want confirmation that the backup is clean and we're not restoring the ransomware or contaminated artifacts. What's our confidence level and what safeguards are in the restore plan?"
     }
   ],
   "findingItems": [
     {
-      "id": "finding-backup",
-      "label": "Latest backup completed but restore not recently tested",
-      "detail": "The backup is present and immutable, but the last full restore test is four weeks old.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
+      "id": "finding-rpo-breach",
+      "label": "~36-hour RPO data loss exceeding Tier 1 1-hour target",
+      "detail": "The last confirmed clean full backup is from 2026-11-21T02:00Z, creating ~36 hours of data loss against a 1-hour Tier 1 RPO and triggering mandatory CFO approval (>4h threshold).",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
     },
     {
-      "id": "finding-rto",
-      "label": "Recovery duration may exceed the RTO",
-      "detail": "The last restore took longer than the remaining recovery window for the next shift.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
+      "id": "finding-contaminated-backup",
+      "label": "Incremental backup 2026-11-22T01:00Z potentially contaminated",
+      "detail": "The 01:00Z incremental contains files modified at 01:52–01:53Z coinciding with incident artifacts, and later incrementals overlap .locked ransomware activity.",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
     },
     {
-      "id": "finding-integrity",
-      "label": "Integrity and clean-state checks still required",
-      "detail": "The isolation checklist requires clean-image validation and data integrity checks before reconnecting.",
-      "options": [
-        "Critical",
-        "High",
-        "Medium",
-        "Low",
-        "Not a finding"
-      ]
+      "id": "finding-sla-breach",
+      "label": "Tier 1 SLA penalty threshold breached (£12,000/hr outage)",
+      "detail": "SAP CRM has been isolated since 2026-11-22T14:30Z, breaching the 4-hour RTO, exceeding the T+6h 99.5% SLA penalty threshold, and incurring £12,000/hr revenue loss.",
+      "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
     }
   ],
   "tasks": [
     {
-      "id": "recovery-evidence-1",
-      "title": "Assess backup readiness",
+      "id": "rbc-evidence-1",
+      "title": "Assess recovery readiness",
       "workspace": "evidence",
       "type": "single_choice",
       "skill": "evidence",
       "maxPoints": 15,
-      "prompt": "What does the latest backup report establish on its own?",
-      "guidance": "Distinguish successful job completion from a tested, safe restore.",
-      "evidenceRefs": [
-        "ev-backup",
-        "ev-restore"
-      ],
+      "prompt": "Which statement most accurately summarises SAP CRM recovery readiness based on the backup, BIA and restore plan evidence?",
+      "guidance": "Check the age of the verified clean backup, Key Vault/SHA-256 verification status, RPO threshold and governance approval requirements.",
+      "evidenceRefs": ["ev-backup", "ev-bia", "ev-restore"],
       "options": [
         {
           "id": "a",
-          "label": "The service is safe to reconnect because a backup completed."
+          "label": "Recovery is impossible because the last restore test was over 90 days ago and Azure Key Vault decryption keys are inaccessible."
         },
         {
           "id": "b",
-          "label": "A backup completed and is immutable, but restore integrity and recovery time still need validation."
+          "label": "The last confirmed clean backup is ~36 hours old (exceeding the 1-hour Tier 1 RPO); clean-room restoration is feasible in ~4h 30m, but requires CFO authorisation for >4 hours data loss."
         },
         {
           "id": "c",
-          "label": "The RTO has definitely been met."
+          "label": "Restoring directly from the 2026-11-22T14:30Z VM snapshot is the safest path because it achieves zero data loss without needing CFO approval."
         },
         {
           "id": "d",
-          "label": "The backup proves the isolated environment is clean."
+          "label": "All hourly incrementals up to 14:00Z are verified clean, so recovery meets the 1-hour RPO target."
         }
       ],
       "answerKey": "b",
-      "rationale": "Backup completion and immutability do not prove recoverability, integrity or that the restored environment is clean."
+      "rationale": "The 2026-11-21T02:00Z full backup passed SHA-256 verification and Key Vault keys are accessible (with a passing 4h 12m drill 68 days ago, well within the 90-day policy). However, it creates ~36 hours of data loss against a 1-hour RPO, requiring formal CFO sign-off (>4h rule). Recovering from the 14:30Z VM snapshot risks reintroducing active ransomware."
     },
     {
-      "id": "recovery-evidence-2",
-      "title": "Identify restoration evidence",
+      "id": "rbc-evidence-2",
+      "title": "Identify factors complicating the recovery decision",
       "workspace": "evidence",
       "type": "multi_select",
       "skill": "evidence",
       "maxPoints": 15,
-      "prompt": "Which evidence should inform the restoration decision?",
-      "guidance": "Use the backup, restore test, business impact targets and isolation readiness evidence.",
-      "evidenceRefs": [
-        "ev-backup",
-        "ev-restore",
-        "ev-bia",
-        "ev-isolation"
-      ],
+      "prompt": "Which evidenced factors complicate or gate the SAP CRM recovery decision? Select all that apply.",
+      "guidance": "Identify genuine risks, unfinished forensic prerequisites and governance blockers — not controls that are working properly.",
+      "evidenceRefs": ["ev-backup", "ev-bia", "ev-checklist", "ev-restore"],
       "options": [
         {
           "id": "a",
-          "label": "Backup completion, scope and immutability report"
+          "label": "The ~36-hour RPO from the last clean backup significantly exceeds the 1-hour Tier 1 RPO target."
         },
         {
           "id": "b",
-          "label": "Last restore test duration and integrity results"
+          "label": "The 2026-11-22T01:00Z incremental backup may contain incident artifacts (01:52–01:53Z modifications) and later ones overlap encryption."
         },
         {
           "id": "c",
-          "label": "Business RTO and RPO targets"
+          "label": "Forensic memory dump on the isolated VM is still pending (scheduled for 15:00Z) and malware extraction has not started."
         },
         {
           "id": "d",
-          "label": "Isolation and clean-state checklist"
+          "label": "CFO authorisation for >4 hours of data loss is still pending."
         },
         {
           "id": "e",
-          "label": "An unrelated workstation wallpaper policy"
+          "label": "Backups are encrypted with AES-256 using keys stored in Azure Key Vault."
         }
       ],
-      "answerKey": [
-        "a",
-        "b",
-        "c",
-        "d"
-      ],
-      "rationale": "A safe recovery decision needs verified backup data, restore evidence, business recovery targets and clean-state prerequisites."
+      "answerKey": ["a", "b", "c", "d"],
+      "rationale": "Options a, b, c and d are all active constraints and risks complicating recovery. Option e (AES-256 encryption with accessible Azure Key Vault keys) is a functioning security control, not a complication."
     },
     {
-      "id": "recovery-triage-1",
-      "title": "Classify recovery risks",
+      "id": "rbc-triage-1",
+      "title": "Rate each recovery risk",
       "workspace": "triage",
       "type": "classification",
       "skill": "risk",
       "maxPoints": 20,
-      "prompt": "Classify the recovery findings by urgency and business impact.",
-      "guidance": "Consider service criticality, recovery target exposure and whether the environment is safe to reconnect.",
-      "evidenceRefs": [
-        "ev-backup",
-        "ev-restore",
-        "ev-bia",
-        "ev-isolation"
-      ],
+      "prompt": "Classify the severity of each recovery risk item.",
+      "guidance": "Consider immediate operational/financial SLA breach impact versus bounded data-loss and backup exclusion risks.",
+      "evidenceRefs": ["ev-backup", "ev-bia", "ev-restore"],
       "items": [
         {
-          "id": "finding-backup",
-          "label": "Backup has not been recently restore-tested",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
+          "id": "finding-rpo-breach",
+          "label": "~36-hour RPO data loss exceeding Tier 1 1-hour target",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
         },
         {
-          "id": "finding-rto",
-          "label": "Expected recovery may exceed RTO",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
+          "id": "finding-contaminated-backup",
+          "label": "Incremental backup 2026-11-22T01:00Z potentially contaminated",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
         },
         {
-          "id": "finding-integrity",
-          "label": "Clean-state and integrity gates remain open",
-          "options": [
-            "Critical",
-            "High",
-            "Medium",
-            "Low",
-            "Not a finding"
-          ]
+          "id": "finding-sla-breach",
+          "label": "Tier 1 SLA penalty threshold breached (£12,000/hr outage)",
+          "options": ["Critical", "High", "Medium", "Low", "Not a finding"]
         }
       ],
       "answerKey": {
-        "finding-backup": "High",
-        "finding-rto": "High",
-        "finding-integrity": "Critical"
+        "finding-rpo-breach": "High",
+        "finding-contaminated-backup": "High",
+        "finding-sla-breach": "Critical"
       },
-      "rationale": "Reconnect readiness and integrity are gating controls. RTO exposure is high and requires an agreed business workaround and recovery path."
+      "rationale": "The active Tier 1 outage breaching RTO, crossing the 99.5% SLA penalty threshold, costing £12,000/hour and threatening support workaround limits is Critical. The ~36-hour RPO data loss and potentially contaminated 01:00Z incremental backup (which would reintroduce incident artifacts if not excluded) are both High."
     },
     {
-      "id": "recovery-triage-2",
-      "title": "Select safe recovery actions",
+      "id": "rbc-triage-2",
+      "title": "Select the correct recovery sequence",
       "workspace": "triage",
       "type": "multi_select",
       "skill": "risk",
       "maxPoints": 20,
-      "prompt": "Which actions form a safe recovery plan?",
-      "guidance": "Validate integrity and clean state, obtain business approval and document any residual RTO risk.",
-      "evidenceRefs": [
-        "ev-backup",
-        "ev-restore",
-        "ev-bia",
-        "ev-isolation"
-      ],
+      "prompt": "Select all steps required in the safe, authorised recovery sequence for SAP CRM.",
+      "guidance": "Include every prerequisite across forensics, backup hygiene, executive governance, clean-room restoration and pre-cutover validation.",
+      "evidenceRefs": ["ev-checklist", "ev-restore", "ev-bia", "ev-backup"],
       "options": [
         {
           "id": "a",
-          "label": "Restore into an isolated clean environment and run integrity checks."
+          "label": "Complete the pending memory dump on the isolated VM before touching or replacing the environment."
         },
         {
           "id": "b",
-          "label": "Confirm backup scope and recovery point against the RPO."
+          "label": "Exclude the potentially contaminated 2026-11-22T01:00Z (and subsequent) incremental backups from the restore."
         },
         {
           "id": "c",
-          "label": "Reconnect immediately to meet the shift schedule, skipping validation."
+          "label": "Obtain formal CFO authorisation for the ~36-hour data loss (>4-hour threshold)."
         },
         {
           "id": "d",
-          "label": "Agree a business workaround and obtain accountable approval for residual RTO risk."
+          "label": "Provision a new clean VM and restore from the last verified clean backup (2026-11-21T02:00Z)."
         },
         {
           "id": "e",
-          "label": "Delete recovery logs after the service returns."
+          "label": "Validate checksums, database integrity and security/EDR cleanliness before go-live cutover."
         }
       ],
-      "answerKey": [
-        "a",
-        "b",
-        "d"
-      ],
-      "rationale": "Validate the recovery point and clean state, then coordinate the business decision and document residual risk."
+      "answerKey": ["a", "b", "c", "d", "e"],
+      "rationale": "All five steps form the complete, defensible recovery sequence: preserve volatile forensic memory first, exclude contaminated incrementals, secure CFO sign-off for >4h data loss, restore onto a clean VM from the verified 2026-11-21T02:00Z backup, and validate integrity before returning to production."
     },
     {
-      "id": "recovery-comms-1",
-      "title": "Communicate the recovery decision",
+      "id": "rbc-comms-1",
+      "title": "Communicate recovery decision to CFO and affected teams",
       "workspace": "inbox",
       "type": "written",
       "skill": "communication",
       "maxPoints": 30,
-      "prompt": "Write a recovery update to Operations and Infrastructure. Explain backup status, open validation gates, RTO implications, approval and post-recovery evidence.",
-      "guidance": "Do not equate backup completion with recoverability. State what must be true before reconnection.",
-      "evidenceRefs": [
-        "ev-backup",
-        "ev-restore",
-        "ev-bia",
-        "ev-isolation"
-      ],
+      "prompt": "Write a concise recovery decision briefing (4–6 sentences) for Nadia Patel (CFO), Tom Bridges (Operations Manager) and James Okafor (CISO). State the data loss scope (~36 hours), explain the clean-backup rationale (excluding contaminated incrementals), request formal CFO authorisation, give the estimated restoration timeline (4h 30m), and address the SLA and financial impact.",
+      "guidance": "Be transparent about trade-offs between data loss, security cleanliness and ongoing £12,000/hr outage costs so the CFO can sign off and Operations can plan.",
+      "evidenceRefs": ["ev-backup", "ev-bia", "ev-checklist", "ev-restore"],
       "criteria": [
         {
-          "id": "evidence",
-          "label": "Accurately states backup and restore evidence",
-          "keywords": [
-            "backup",
-            "restore",
-            "test",
-            "integrity",
-            "immutable"
-          ],
-          "points": 8
+          "id": "data-loss-scope",
+          "label": "States exact data loss scope (~36 hours back to 2026-11-21T02:00Z)",
+          "keywords": ["36", "hours", "data loss", "RPO", "2026-11-21", "02:00"],
+          "points": 6
         },
         {
-          "id": "gates",
-          "label": "Identifies clean-state and restoration gates",
-          "keywords": [
-            "clean",
-            "isolated",
-            "validate",
-            "integrity check",
-            "reconnect"
-          ],
-          "points": 8
+          "id": "clean-backup-rationale",
+          "label": "Explains clean backup rationale (SHA-256 verified, excluding contaminated incrementals/snapshot)",
+          "keywords": ["clean", "verified", "SHA-256", "exclude", "contaminated", "incremental", "ransomware", "malware"],
+          "points": 6
         },
         {
-          "id": "business",
-          "label": "Addresses RTO/RPO and business approval",
-          "keywords": [
-            "rto",
-            "rpo",
-            "workaround",
-            "approval",
-            "business"
-          ],
-          "points": 7
+          "id": "cfo-authorisation",
+          "label": "Explicitly requests CFO authorisation for >4-hour data loss",
+          "keywords": ["CFO", "authorisation", "authorization", "approve", "approval", "sign-off", "sign off"],
+          "points": 6
         },
         {
-          "id": "assurance",
-          "label": "Requests retained evidence and lessons learned",
-          "keywords": [
-            "evidence",
-            "logs",
-            "lessons",
-            "review",
-            "action"
-          ],
-          "points": 7
+          "id": "restoration-timeline",
+          "label": "Gives the estimated restoration timeline (4 hours 30 minutes) and forensic prerequisite",
+          "keywords": ["4h 30m", "4.5", "4 hours 30", "timeline", "ETA", "restore time", "memory dump"],
+          "points": 6
+        },
+        {
+          "id": "sla-impact",
+          "label": "Addresses Tier 1 SLA breach, 48h workaround limit and £12,000/hr financial impact",
+          "keywords": ["SLA", "12,000", "£12,000", "revenue", "financial", "penalty", "workaround", "48"],
+          "points": 6
         }
       ],
-      "rationale": "Recovery communication must balance service restoration with safety, business targets and auditable approval."
+      "rationale": "Executive and operational recovery communication must pair clear security assurance (why we cannot use newer snapshots/incrementals) with explicit business trade-offs (36h data loss vs £12,000/hr outage), a realistic 4h 30m ETA, and the governance decision required from the CFO."
     }
   ]
 }
